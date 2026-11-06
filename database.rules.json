@@ -1,0 +1,24 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".validate": "$code.matches(/^[A-Z2-9]{6}$/)",
+        ".read": "auth != null",
+        "state": {
+          ".write": "auth != null",
+          ".validate": "newData.hasChildren(['caseId', 'chapter']) && (!newData.child('notes').exists() || newData.child('notes').val().length < 4100)"
+        },
+        "createdAt": { ".write": "auth != null && !data.exists()" },
+        "presence": {
+          "$slot": {
+            ".write": "auth != null && ($slot === 'p1' || $slot === 'p2')",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

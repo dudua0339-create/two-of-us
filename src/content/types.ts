@@ -1,0 +1,122 @@
+// Content schema for a case. Case content is static, canonical data:
+// the engine reads it, nothing at runtime may invent or alter it.
+
+export type Lang = 'vi' | 'en';
+export type L = { vi: string; en: string };
+export type Slot = 'p1' | 'p2';
+export type Holder = Slot | 'shared';
+export type Difficulty = 'medium' | 'hard';
+
+export interface Evidence {
+  id: string;
+  code: string; // short label shown on cards, e.g. "E05-A"
+  title: L;
+  kind: L;
+  holder: Holder;
+  text: L;
+  /** Not available on these difficulties. */
+  hiddenOn?: Difficulty[];
+}
+
+export interface Location {
+  id: string;
+  name: L;
+  desc: L;
+  minChapter: number;
+}
+
+export interface Hotspot {
+  id: string;
+  location: string;
+  label: L;
+  minChapter: number;
+  /** Only this role can examine it; the other sees a "needs your partner" note. */
+  examiner?: Slot;
+  text: L;
+  reveals?: string[];
+  /** Finding this advances the case to this chapter. */
+  advancesTo?: number;
+  hiddenOn?: Difficulty[];
+}
+
+export interface Question {
+  id: string;
+  level: 1 | 2 | 3;
+  q: L;
+  a: L;
+  minChapter: number;
+  /** All of these must be visible to the asker. */
+  requires?: string[];
+  /** At least one of these must be visible to the asker. */
+  requiresAny?: string[];
+  /** Testimony evidence added to the shared archive when asked. */
+  grants?: string[];
+}
+
+export interface Suspect {
+  id: string;
+  name: string;
+  age: number;
+  role: L;
+  bio: L;
+  questions: Question[];
+}
+
+export interface Claim {
+  id: string;
+  text: L;
+}
+
+export interface DeductionLink {
+  id: string;
+  claim: string;
+  requires: string[];
+  result: L;
+}
+
+export interface Chapter {
+  id: number;
+  title: L;
+  objective: L;
+}
+
+export interface Choice {
+  id: string;
+  label: L;
+}
+
+export interface Ending {
+  id: string;
+  title: L;
+  text: L;
+}
+
+export interface CaseData {
+  id: string;
+  title: L;
+  subtitle: L;
+  tagline: L;
+  briefing: L;
+  roles: Record<Slot, { name: L; brief: L }>;
+  evidence: Evidence[];
+  /** Evidence each role holds from the start (private cards + shared files). */
+  startingEvidence: Record<Slot, string[]>;
+  locations: Location[];
+  hotspots: Hotspot[];
+  suspects: Suspect[];
+  claims: Claim[];
+  links: DeductionLink[];
+  chapters: Chapter[];
+  hints: Record<string, [L, L, L]>;
+  accusation: {
+    culprit: Choice[];
+    weapon: Choice[];
+    time: Choice[];
+    route: Choice[];
+    motive: Choice[];
+    pillars: { id: 'opportunity' | 'physical' | 'motive'; label: L; valid: string[] }[];
+    answer: { culprit: string; weapon: string; time: string; route: string; motive: string };
+  };
+  endings: Ending[];
+  truth: L;
+}
