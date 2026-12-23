@@ -8,6 +8,17 @@ const t = (vi: string, en: string): L => ({ vi, en });
 export const case001: CaseData = {
   id: 'case001',
   title: t('Đêm Cuối Cùng', 'The Last Night'),
+  duration: t('30–45 phút', '30–45 min'),
+  photos: true,
+  cover: 'cover',
+  nudge: t('Hồ sơ của hai người có thể đang mô tả cùng một chuyến đi.', 'Your two files may be describing the same trip.'),
+  gates: [
+    { from: 0, ready: true },
+    { from: 1, links: ['L_TIME'], orAfterMinutes: 7 },
+    { from: 2, suspectsQuestioned: 3 },
+    { from: 3, links: ['L_ROUTE'], anyOf: ['L_LIGHT', 'L_SHIFT'] },
+    { from: 5, ready: true },
+  ],
   subtitle: t('Hồ sơ 001 · Khách sạn Mộc Miên', 'Case 001 · Moc Mien Hotel'),
   tagline: t(
     'Một đêm mưa. Một người biến mất. Bốn người đều có lý do để nói dối.',
@@ -423,6 +434,31 @@ export const case001: CaseData = {
 
   suspects: [
     {
+      id: 'duy', name: 'Trần Minh Duy', age: 32,
+      role: t('Cố vấn tài chính', 'Financial adviser'),
+      bio: t('Cố vấn cho thương vụ chuyển nhượng khách sạn. Người yêu cũ của An Vy. Lịch thiệp, luôn có lời giải thích.', 'Adviser on the hotel sale. An Vy\'s ex-boyfriend. Polished, always has an explanation.'),
+      questions: [
+        { id: 'd1', level: 1, minChapter: 2, q: t('Anh rời khách sạn lúc nào?', 'When did you leave the hotel?'), a: t('"Trước 9 giờ. Tôi về thẳng, không quay lại."', '"Before nine. I went straight home, didn\'t come back."') },
+        { id: 'd2', level: 1, minChapter: 2, q: t('Anh và An Vy tranh cãi chuyện gì?', 'What did you and An Vy argue about?'), a: t('"Bất đồng về tài liệu công việc. Chuyện bình thường giữa tư vấn và bên lưu trữ."', '"A disagreement over work documents. Normal between an adviser and the archive."') },
+        { id: 'd3', level: 2, minChapter: 2, requiresAny: ['CAMLOBBY', 'BARRIER'], q: t('Camera và barie ghi nhận anh quay lại lúc 21:41–21:42.', 'The camera and barrier show you returned at 21:41–21:42.'), a: t('"...Được rồi. Tôi quay lại lấy một tập hồ sơ để quên. Không liên quan gì đến An Vy."', '"...All right. I came back for a file I\'d forgotten. Nothing to do with An Vy."') },
+        { id: 'd4', level: 2, minChapter: 2, requires: ['E10'], q: t('Ghi chú "M.T. đã ký cả ba lần". M.T. – Minh Trần?', 'The note says "M.T. signed all three times". M.T. – Minh Tran?'), a: t('"Tôi không ký chứng từ nào của khách sạn. Tôi là tư vấn bên mua, không có thẩm quyền đó."', '"I don\'t sign any hotel documents. I advise the buyer – I have no such authority."') },
+        { id: 'd5', level: 3, minChapter: 5, requires: ['E05B'], q: t('Đoạn ghi âm 21:46: "Trời ơi..."', 'The 21:46 recording: "Oh God..."'), a: t('"Tôi thấy máu. Tôi sợ. Nếu báo, người ta sẽ hỏi tôi vào phòng đó làm gì."', '"I saw the blood. I panicked. If I reported it, they\'d ask what I was doing in that room."') },
+        { id: 'd6', level: 3, minChapter: 5, requires: ['DOC05'], q: t('Bản đối chiếu sửa tay, và hóa đơn trạm xăng lúc 21:05.', 'The hand-altered reconciliation, and the petrol receipt at 21:05.'), a: t('"Tôi sửa số liệu thương vụ, tôi thừa nhận. Nhưng tôi không giết ai. Lúc 9 giờ tôi đang đổ xăng ở Đèo Gió."', '"I altered the sale figures, I admit it. But I didn\'t kill anyone. At nine I was filling up at Deo Gio."') },
+      ],
+    },
+    {
+      id: 'ha', name: 'Phạm Thu Hà', age: 30,
+      role: t('Khách lưu trú, bạn thân cũ', 'Guest, old friend'),
+      bio: t('Bạn thân cũ của An Vy. Đến khách sạn để trả lại một lá thư.', 'An Vy\'s former best friend. Came to the hotel to return a letter.'),
+      questions: [
+        { id: 'h1', level: 1, minChapter: 2, q: t('Chị gặp An Vy để làm gì?', 'Why did you meet An Vy?'), a: t('"Trả lại một lá thư cũ. Chúng tôi nói chuyện bình thường."', '"To give back an old letter. We just talked."') },
+        { id: 'h2', level: 1, minChapter: 2, q: t('Chị rời khách sạn lúc nào?', 'When did you leave the hotel?'), a: t('"Khoảng 9 giờ 10. Tôi gọi xe ở cổng."', '"About ten past nine. I called a car at the gate."') },
+        { id: 'h3', level: 2, minChapter: 2, requires: ['RECEPT'], q: t('Lễ tân nghe hai người cãi nhau, và chị khóc.', 'The receptionist heard you argue, and heard you crying.'), a: t('"Có tranh cãi. Chuyện riêng của hai chúng tôi, không liên quan đến công việc của cô ấy."', '"We argued. It was between the two of us, nothing to do with her work."') },
+        { id: 'h4', level: 2, minChapter: 2, requires: ['PHONE'], q: t('22:40 chị gọi về khách sạn.', 'At 22:40 you called the hotel.'), a: t('"Chúng tôi hẹn nói nốt lúc 22:30 ở quán Gió Đồi. Cô ấy không đến. Tôi gọi về, chị Mai nghe máy, bảo An Vy về rồi."', '"We\'d agreed to finish talking at 22:30 at Gio Doi café. She didn\'t come. I called the hotel – Ms Mai answered and said An Vy had already left."') },
+        { id: 'h5', level: 3, minChapter: 5, requires: ['DOC06'], q: t('Lá thư, và biên lai gọi xe lúc 21:14.', 'The letter, and the ride receipt at 21:14.'), a: t('"Đó là chuyện của chúng tôi từ năm năm trước. Xin đừng đưa vào hồ sơ. Lúc 21:14 tôi đã ở trên xe về trung tâm."', '"That\'s something between us from five years ago. Please keep it out of the file. At 21:14 I was already in a car heading into town."') },
+      ],
+    },
+    {
       id: 'mai', name: 'Lê Thanh Mai', age: 35,
       role: t('Quản lý khách sạn', 'Hotel manager'),
       bio: t('Đồng nghiệp lâu năm, người An Vy tin tưởng. Hiểu khách sạn hơn ai hết. Chủ động hỗ trợ điều tra.', 'A long-time colleague An Vy trusted. Knows the hotel better than anyone. Eager to help the investigation.'),
@@ -440,19 +476,6 @@ export const case001: CaseData = {
       ],
     },
     {
-      id: 'duy', name: 'Trần Minh Duy', age: 32,
-      role: t('Cố vấn tài chính', 'Financial adviser'),
-      bio: t('Cố vấn cho thương vụ chuyển nhượng khách sạn. Người yêu cũ của An Vy. Lịch thiệp, luôn có lời giải thích.', 'Adviser on the hotel sale. An Vy\'s ex-boyfriend. Polished, always has an explanation.'),
-      questions: [
-        { id: 'd1', level: 1, minChapter: 2, q: t('Anh rời khách sạn lúc nào?', 'When did you leave the hotel?'), a: t('"Trước 9 giờ. Tôi về thẳng, không quay lại."', '"Before nine. I went straight home, didn\'t come back."') },
-        { id: 'd2', level: 1, minChapter: 2, q: t('Anh và An Vy tranh cãi chuyện gì?', 'What did you and An Vy argue about?'), a: t('"Bất đồng về tài liệu công việc. Chuyện bình thường giữa tư vấn và bên lưu trữ."', '"A disagreement over work documents. Normal between an adviser and the archive."') },
-        { id: 'd3', level: 2, minChapter: 2, requiresAny: ['CAMLOBBY', 'BARRIER'], q: t('Camera và barie ghi nhận anh quay lại lúc 21:41–21:42.', 'The camera and barrier show you returned at 21:41–21:42.'), a: t('"...Được rồi. Tôi quay lại lấy một tập hồ sơ để quên. Không liên quan gì đến An Vy."', '"...All right. I came back for a file I\'d forgotten. Nothing to do with An Vy."') },
-        { id: 'd4', level: 2, minChapter: 2, requires: ['E10'], q: t('Ghi chú "M.T. đã ký cả ba lần". M.T. – Minh Trần?', 'The note says "M.T. signed all three times". M.T. – Minh Tran?'), a: t('"Tôi không ký chứng từ nào của khách sạn. Tôi là tư vấn bên mua, không có thẩm quyền đó."', '"I don\'t sign any hotel documents. I advise the buyer – I have no such authority."') },
-        { id: 'd5', level: 3, minChapter: 5, requires: ['E05B'], q: t('Đoạn ghi âm 21:46: "Trời ơi..."', 'The 21:46 recording: "Oh God..."'), a: t('"Tôi thấy máu. Tôi sợ. Nếu báo, người ta sẽ hỏi tôi vào phòng đó làm gì."', '"I saw the blood. I panicked. If I reported it, they\'d ask what I was doing in that room."') },
-        { id: 'd6', level: 3, minChapter: 5, requires: ['DOC05'], q: t('Bản đối chiếu sửa tay, và hóa đơn trạm xăng lúc 21:05.', 'The hand-altered reconciliation, and the petrol receipt at 21:05.'), a: t('"Tôi sửa số liệu thương vụ, tôi thừa nhận. Nhưng tôi không giết ai. Lúc 9 giờ tôi đang đổ xăng ở Đèo Gió."', '"I altered the sale figures, I admit it. But I didn\'t kill anyone. At nine I was filling up at Deo Gio."') },
-      ],
-    },
-    {
       id: 'khai', name: 'Nguyễn Quốc Khải', age: 28,
       role: t('Nhân viên kỹ thuật', 'Technician'),
       bio: t('Phụ trách bảo trì camera đêm đó. Vụng về khi giao tiếp, hay né tránh rắc rối.', 'Ran the camera maintenance that night. Awkward with people, keen to avoid trouble.'),
@@ -463,18 +486,6 @@ export const case001: CaseData = {
         { id: 'k4', level: 2, minChapter: 2, requiresAny: ['DOC03', 'E06'], grants: ['E08'], q: t('Trong lúc camera tắt, anh có thấy gì không?', 'While the camera was down, did you see anything?'), a: t('"Có... khoảng 21:26, một xe đẩy đồ vải đi qua chiếu nghỉ thang tải dưới B1. Đèn dự phòng mờ, người đẩy quay lưng, mặc áo khoác tối màu. Tôi tưởng nhân viên chuyển đồ nên không để ý."', '"Well... around 21:26 a linen cart went past the lift landing in B1. The backup lights were dim, the person had their back to me, dark jacket. I thought it was staff moving linen, so I didn\'t pay attention."') },
         { id: 'k5', level: 2, minChapter: 2, requires: ['E09'], q: t('Đầu ghi nhận một bộ nguồn không chuẩn lúc 20:56.', 'The recorder logged a non-standard power unit at 20:56.'), a: t('"...Tôi dùng bộ nguồn tự chế vì kho hết hàng. Tôi sợ bị kỷ luật nên không khai."', '"...I used a home-made power unit because stores were out. I was afraid of being disciplined, so I kept quiet."') },
         { id: 'k6', level: 3, minChapter: 5, requires: ['DOC02', 'E08'], q: t('Ca đêm không có nhân viên giặt là nào.', 'There were no laundry staff on the night shift.'), a: t('"Vậy thì... người đẩy xe không phải nhân viên giặt là. Tôi thật sự không nhìn rõ là ai."', '"Then... whoever pushed that cart wasn\'t laundry staff. I honestly couldn\'t see who it was."') },
-      ],
-    },
-    {
-      id: 'ha', name: 'Phạm Thu Hà', age: 30,
-      role: t('Khách lưu trú, bạn thân cũ', 'Guest, old friend'),
-      bio: t('Bạn thân cũ của An Vy. Đến khách sạn để trả lại một lá thư.', 'An Vy\'s former best friend. Came to the hotel to return a letter.'),
-      questions: [
-        { id: 'h1', level: 1, minChapter: 2, q: t('Chị gặp An Vy để làm gì?', 'Why did you meet An Vy?'), a: t('"Trả lại một lá thư cũ. Chúng tôi nói chuyện bình thường."', '"To give back an old letter. We just talked."') },
-        { id: 'h2', level: 1, minChapter: 2, q: t('Chị rời khách sạn lúc nào?', 'When did you leave the hotel?'), a: t('"Khoảng 9 giờ 10. Tôi gọi xe ở cổng."', '"About ten past nine. I called a car at the gate."') },
-        { id: 'h3', level: 2, minChapter: 2, requires: ['RECEPT'], q: t('Lễ tân nghe hai người cãi nhau, và chị khóc.', 'The receptionist heard you argue, and heard you crying.'), a: t('"Có tranh cãi. Chuyện riêng của hai chúng tôi, không liên quan đến công việc của cô ấy."', '"We argued. It was between the two of us, nothing to do with her work."') },
-        { id: 'h4', level: 2, minChapter: 2, requires: ['PHONE'], q: t('22:40 chị gọi về khách sạn.', 'At 22:40 you called the hotel.'), a: t('"Chúng tôi hẹn nói nốt lúc 22:30 ở quán Gió Đồi. Cô ấy không đến. Tôi gọi về, chị Mai nghe máy, bảo An Vy về rồi."', '"We\'d agreed to finish talking at 22:30 at Gio Doi café. She didn\'t come. I called the hotel – Ms Mai answered and said An Vy had already left."') },
-        { id: 'h5', level: 3, minChapter: 5, requires: ['DOC06'], q: t('Lá thư, và biên lai gọi xe lúc 21:14.', 'The letter, and the ride receipt at 21:14.'), a: t('"Đó là chuyện của chúng tôi từ năm năm trước. Xin đừng đưa vào hồ sơ. Lúc 21:14 tôi đã ở trên xe về trung tâm."', '"That\'s something between us from five years ago. Please keep it out of the file. At 21:14 I was already in a car heading into town."') },
       ],
     },
   ],
@@ -528,10 +539,10 @@ export const case001: CaseData = {
 
   accusation: {
     culprit: [
-      { id: 'mai', label: t('Lê Thanh Mai', 'Le Thanh Mai') },
       { id: 'duy', label: t('Trần Minh Duy', 'Tran Minh Duy') },
-      { id: 'khai', label: t('Nguyễn Quốc Khải', 'Nguyen Quoc Khai') },
       { id: 'ha', label: t('Phạm Thu Hà', 'Pham Thu Ha') },
+      { id: 'mai', label: t('Lê Thanh Mai', 'Le Thanh Mai') },
+      { id: 'khai', label: t('Nguyễn Quốc Khải', 'Nguyen Quoc Khai') },
       { id: 'none', label: t('Chưa đủ căn cứ để kết luận', 'Not enough grounds to conclude') },
     ],
     weapon: [
@@ -563,6 +574,8 @@ export const case001: CaseData = {
       { id: 'motive', label: t('Động cơ', 'Motive'), valid: ['E10', 'E11', 'E12'] },
     ],
     answer: { culprit: 'mai', weapon: 'paperweight', time: 't2117', route: 'cart', motive: 'embezzle' },
+    wrongEndings: { duy: 'B', khai: 'C', ha: 'F' },
+    bonus: { ending: 'E', found: ['E12'], team: ['DOC05'], askedAny: ['d6', 'd5'] },
   },
 
   endings: [

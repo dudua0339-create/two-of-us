@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { case001 as C } from '../content/case001';
+import { C } from './activeCase';
 import type { Hotspot, Slot } from '../content/types';
 import { CH3_NUDGE_MINUTES } from '../engine/reducer';
 import {
@@ -17,7 +17,8 @@ import {
 } from '../engine/selectors';
 import type { LogEntry } from '../engine/state';
 import { useT, type UIKey } from '../i18n';
-import { Art, Photo } from './art';
+import { Art } from './art';
+import { CoverImage, PersonImage, PlaceImage } from './Visual';
 import { BoardTab } from './Board';
 import { EvidenceCard, holderInfo } from './EvidenceCard';
 import { FinalTab } from './Final';
@@ -111,7 +112,7 @@ function FileTab({ ctx }: { ctx: Ctx }) {
   return (
     <div className="narrow">
       <div className="chapter-head">
-        <Photo id="cover" className="chapter-art" />
+        <CoverImage c={C} className="chapter-art" />
         <div>
           <p className="kicker">{l(chapter.title)}</p>
           <div className="chapter-track" aria-label={t('progress', { n: state.chapter, total: 6 })}>
@@ -123,7 +124,7 @@ function FileTab({ ctx }: { ctx: Ctx }) {
       <section className="objective">
         <p className="objective-text">{l(chapter.objective)}</p>
         {state.chapter === 2 && <p className="muted small">{t('questioned', { n: suspectsQuestioned(C, state) })}</p>}
-        {showNudge && !solo && <p className="nudge">{t('nudge')}</p>}
+        {showNudge && !solo && C.nudge && <p className="nudge">{l(C.nudge)}</p>}
       </section>
 
       <section className={`role-strip ${solo ? 'solo' : slot}`}>
@@ -244,7 +245,7 @@ function SceneTab({ ctx }: { ctx: Ctx }) {
           const n = locked ? 0 : todo(x.id);
           return (
             <button key={x.id} role="tab" aria-selected={x.id === loc} className={`place ${x.id === loc ? 'on' : ''}`} disabled={locked} onClick={() => setLoc(x.id)}>
-              <Photo id={x.id} />
+              <PlaceImage id={x.id} />
               <span className="place-name">{l(x.name)}</span>
               {locked ? <span className="small muted">{t('unlocksIn', { n: x.minChapter })}</span> : n > 0 && <span className="dot">{n}</span>}
             </button>
@@ -253,7 +254,7 @@ function SceneTab({ ctx }: { ctx: Ctx }) {
       </div>
 
       <section className="scene">
-        <Photo id={location.id} className="scene-art" alt={l(location.name)} />
+        <PlaceImage id={location.id} className="scene-art" alt={l(location.name)} />
         <div className="scene-caption">
           <h2>{l(location.name)}</h2>
           <p className="muted small">{l(location.desc)}</p>
@@ -363,7 +364,7 @@ function InterrogateTab({ ctx }: { ctx: Ctx }) {
           const ready = s.questions.filter((q) => questionStatus(C, state, slot, q) === 'open').length;
           return (
             <button key={s.id} role="tab" aria-selected={s.id === sid} className={`suspect ${s.id === sid ? 'on' : ''}`} onClick={() => setSid(s.id)}>
-              <Photo id={s.id} className="portrait" alt={s.name} />
+              <PersonImage id={s.id} className="portrait" alt={s.name} />
               <span className="suspect-name">{s.name.split(' ').pop()}</span>
               <span className="num small muted">{n}/{s.questions.length}</span>
               {ready > 0 && <span className="dot">{ready}</span>}
@@ -373,7 +374,7 @@ function InterrogateTab({ ctx }: { ctx: Ctx }) {
       </div>
 
       <section className="dossier">
-        <Photo id={suspect.id} className="dossier-portrait" alt={suspect.name} />
+        <PersonImage id={suspect.id} className="dossier-portrait" alt={suspect.name} />
         <div>
           <h2>{suspect.name}</h2>
           <p className="small muted">{suspect.age} · {l(suspect.role)}</p>
@@ -393,7 +394,7 @@ function InterrogateTab({ ctx }: { ctx: Ctx }) {
               </div>
               {asked ? (
                 <div className="bubble answer">
-                  <Photo id={suspect.id} className="bubble-face" />
+                  <PersonImage id={suspect.id} className="bubble-face" />
                   <div>
                     <p>{l(q.a)}</p>
                     {!solo && <p className="muted small">{t('askedBy', { who: asked.by === slot ? t('you') : t('partner') })}</p>}

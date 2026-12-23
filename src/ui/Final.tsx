@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { case001 as C } from '../content/case001';
+import { C } from './activeCase';
 import { evidenceById, isSolo, other, visibleEvidence } from '../engine/selectors';
 import type { Proposal } from '../engine/state';
 import { useT } from '../i18n';
@@ -12,6 +12,10 @@ const QUESTIONS = ['culprit', 'weapon', 'time', 'route', 'motive'] as const;
 export function FinalTab({ ctx }: { ctx: Ctx }) {
   const { t, l } = useT();
   const { state, slot, dispatch } = ctx;
+  const qLabel = (q: (typeof QUESTIONS)[number]) => {
+    const own = C.accusation.labels?.[q];
+    return own ? l(own) : t(`q_${q}`);
+  };
   const [answers, setAnswers] = useState<Answers>({ culprit: '', weapon: '', time: '', route: '', motive: '' });
   const [pillars, setPillars] = useState<Pillars>({ opportunity: '', physical: '', motive: '' });
 
@@ -47,7 +51,7 @@ export function FinalTab({ ctx }: { ctx: Ctx }) {
           <dl className="answers">
             {QUESTIONS.map((q) => (
               <div key={q}>
-                <dt>{t(`q_${q}`)}</dt>
+                <dt>{qLabel(q)}</dt>
                 <dd>{label(q, p.answers[q])}</dd>
               </div>
             ))}
@@ -92,7 +96,7 @@ export function FinalTab({ ctx }: { ctx: Ctx }) {
         <h2>{l(C.chapters[6].title)}</h2>
         {QUESTIONS.map((q) => (
           <label key={q} className="field">
-            <span className="label">{t(`q_${q}`)}</span>
+            <span className="label">{qLabel(q)}</span>
             <select className="select" value={answers[q]} onChange={(e) => setAnswers({ ...answers, [q]: e.target.value })}>
               <option value="">{t('choose')}</option>
               {C.accusation[q].map((c) => <option key={c.id} value={c.id}>{l(c.label)}</option>)}

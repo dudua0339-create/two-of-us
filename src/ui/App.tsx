@@ -1,11 +1,11 @@
 import { useContext, useEffect, useState } from 'react';
-import { case001 } from '../content/case001';
+import { CASES, getCase } from '../content';
 import type { Difficulty, Lang } from '../content/types';
 import { newGame, type Mode } from '../engine/state';
 import { LangContext, useT } from '../i18n';
 import { cleanCode, getBackend, newRoomCode } from '../sync';
 import { localBackend } from '../sync/local';
-import { Photo } from './art';
+import { CoverImage } from './Visual';
 import { Room } from './Room';
 import { load, save } from './storage';
 
@@ -81,6 +81,7 @@ export function LangToggle() {
 
 function Home({ onEnter }: { onEnter: (ref: RoomRef) => void }) {
   const { t, l } = useT();
+  const [caseId, setCaseId] = useState(() => (CASES.some((c) => c.id === load('tou:case')) ? load('tou:case')! : CASES[0].id));
   const [mode, setMode] = useState<Mode>('duo');
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [code, setCode] = useState('');
@@ -88,12 +89,18 @@ function Home({ onEnter }: { onEnter: (ref: RoomRef) => void }) {
   const [error, setError] = useState('');
   const [demo, setDemo] = useState(false);
   const last = readLast();
+  const chosen = getCase(caseId);
 
   useEffect(() => {
     getBackend()
       .then((b) => setDemo(b.kind === 'local'))
       .catch(() => setError(t('connectError')));
   }, []);
+
+  const pick = (id: string) => {
+    setCaseId(id);
+    save('tou:case', id);
+  };
 
   const create = async () => {
     setBusy(true);
@@ -103,7 +110,7 @@ function Home({ onEnter }: { onEnter: (ref: RoomRef) => void }) {
       const backend = mode === 'solo' ? localBackend : await getBackend();
       for (let i = 0; i < 5; i++) {
         const c = newRoomCode();
-        if (await backend.createRoom(c, newGame(case001.id, difficulty, Date.now(), mode))) return onEnter({ code: c, solo: mode === 'solo' });
+        if (await backend.createRoom(c, newGame(chosen.id, difficulty, Date.now(), mode))) return onEnter({ code: c, solo: mode === 'solo' });
       }
       setError(t('connectError'));
     } catch {
@@ -136,15 +143,27 @@ function Home({ onEnter }: { onEnter: (ref: RoomRef) => void }) {
         <LangToggle />
       </header>
       <main className="home-main">
+        <h1 className="library-title">{t('libraryTitle')}</h1>
+        <div className="library" role="radiogroup" aria-label={t('libraryTitle')}>
+          {CASES.map((c, i) => (
+            <button key={c.id} role="radio" aria-checked={c.id === caseId} className={`case-tile ${c.id === caseId ? 'on' : ''}`} onClick={() => pick(c.id)}>
+              <span className="case-tile-cover">
+                <CoverImage c={c} alt={l(c.title)} />
+                <span className="case-stamp">{String(i + 1).padStart(3, '0')}</span>
+              </span>
+              <span className="case-tile-body">
+                <strong>{l(c.title)}</strong>
+                <span className="small muted">{l(c.duration)}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+
         <section className="case-card">
-          <div className="case-cover">
-            <Photo id="cover" className="cover-art" alt={l(case001.title)} />
-            <span className="case-stamp">001</span>
-          </div>
           <div className="case-info">
-            <p className="kicker">{l(case001.subtitle)}</p>
-            <h1 className="display">{l(case001.title)}</h1>
-            <p className="tagline">{l(case001.tagline)}</p>
+            <p className="kicker">{l(chosen.subtitle)}</p>
+            <h2 className="display">{l(chosen.title)}</h2>
+            <p className="tagline">{l(chosen.tagline)}</p>
 
             <div className="mode-pick" role="radiogroup" aria-label={t('howToPlay')}>
               {(['duo', 'solo'] as Mode[]).map((m) => (

@@ -1,4 +1,4 @@
-import { case001 } from '../content/case001';
+import { getCase } from '../content';
 import type { Slot } from '../content/types';
 import { reduce } from '../engine/reducer';
 import { normalize, type GameState } from '../engine/state';
@@ -70,7 +70,7 @@ export const localBackend: Backend = {
       async dispatch(action) {
         const s = read(code);
         if (!s) return;
-        localStorage.setItem(KEY(code), JSON.stringify(reduce(case001, s, action)));
+        localStorage.setItem(KEY(code), JSON.stringify(reduce(getCase(s.caseId), s, action)));
         emit();
         channel?.postMessage({ code, kind: 'state' });
       },

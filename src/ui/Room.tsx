@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { case001 as C } from '../content/case001';
+import { C } from './activeCase';
 import type { Slot } from '../content/types';
 import type { Action } from '../engine/reducer';
 import { evidenceById, isSolo, other, visibleEvidence } from '../engine/selectors';
@@ -9,7 +9,8 @@ import { getBackend } from '../sync';
 import { localBackend } from '../sync/local';
 import type { Online, RoomConnection } from '../sync/types';
 import { LangToggle } from './App';
-import { Photo } from './art';
+import { CoverImage } from './Visual';
+import { setActiveCase } from './activeCase';
 import { EvidenceCard } from './EvidenceCard';
 import { Ending } from './Ending';
 import { Game } from './Game';
@@ -108,6 +109,7 @@ export function Room({ code, solo, onLeave }: { code: string; solo: boolean; onL
     );
   }
 
+  setActiveCase(state.caseId);
   const ctx: Ctx = { state, slot, online, dispatch, code };
   if (!isSolo(state) && !state.players[other(slot)]) return <Lobby ctx={ctx} onLeave={onLeave} />;
   if (state.ending) return <Ending ctx={ctx} onLeave={onLeave} />;
@@ -154,7 +156,7 @@ function Lobby({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
     <div className="screen">
       <TopBar ctx={ctx} onLeave={onLeave} />
       <main className="narrow center">
-        <Photo id="cover" className="lobby-art" />
+        <CoverImage c={C} className="lobby-art" />
         <h1 className="display small">{t('waitingPartner')}</h1>
         <p className="muted">{t('shareCode')}</p>
         <div className="big-code num" aria-label={t('roomCode')}>{ctx.code}</div>
@@ -187,7 +189,7 @@ function Briefing({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
       <TopBar ctx={ctx} onLeave={onLeave} />
       <main className="narrow">
         <div className="briefing-hero">
-          <Photo id="cover" className="briefing-art" />
+          <CoverImage c={C} className="briefing-art" />
           <div>
             <p className="kicker">{l(C.chapters[0].title)}</p>
             <h1 className="display small">{l(C.title)}</h1>

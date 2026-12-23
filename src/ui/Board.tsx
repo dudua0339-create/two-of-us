@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { case001 as C } from '../content/case001';
+import { C } from './activeCase';
 import type { DeductionLink } from '../content/types';
 import { boardQuestions, dimmedFor, evidenceById, missingFor, visibleEvidence } from '../engine/selectors';
 import { useT } from '../i18n';

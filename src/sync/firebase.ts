@@ -10,7 +10,7 @@ import {
   runTransaction,
   set,
 } from 'firebase/database';
-import { case001 } from '../content/case001';
+import { getCase } from '../content';
 import type { Slot } from '../content/types';
 import { reduce } from '../engine/reducer';
 import { normalize, toStorable } from '../engine/state';
@@ -60,7 +60,7 @@ export async function createFirebaseBackend(config: FirebaseOptions): Promise<Ba
             // A null first pass means the local cache is cold: return it unchanged
             // and Firebase retries with the server value.
             if (!s) return cur;
-            return toStorable(reduce(case001, s, action));
+            return toStorable(reduce(getCase(s.caseId), s, action));
           });
         },
         announce(slot) {

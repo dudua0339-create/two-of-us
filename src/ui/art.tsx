@@ -288,6 +288,213 @@ const ART: Record<string, ReactNode> = {
     </>
   ),
 
+
+  // ---------- case 002 objects ----------
+  guestbook: (
+    <>
+      <rect {...line} x="34" y="22" width="92" height="80" rx="3" />
+      <path {...line} d="M80 22v80" />
+      <path {...thin} d="M42 38h30M42 48h30M42 58h30M42 68h30M88 38h30M88 48h30M88 58h22" />
+      <path {...red} d="M88 70h30" />
+      <path {...line} d="M128 30l10-6 4 6-10 6zM132 36l-26 50" />
+    </>
+  ),
+  wrench: (
+    <>
+      <path {...line} d="M40 96l46-46a18 18 0 1 1 18 18l-46 46a8 8 0 0 1-18-18z" />
+      <path {...line} d="M104 34l-8 8 6 10 10 6 8-8" />
+      <rect {...red} x="112" y="82" width="24" height="18" rx="3" />
+    </>
+  ),
+  catalogue: (
+    <>
+      <path {...line} d="M30 24h70l30 0v84H30z" />
+      <path {...line} d="M30 24v84" />
+      <path {...thin} d="M44 40h70M44 50h70M44 60h40" />
+      <path {...line} d="M46 82h56M46 90h56M46 98h56" />
+      <circle cx="60" cy="86" r="3" fill={INK} />
+      <circle cx="74" cy="82" r="3" fill={INK} />
+      <circle {...red} cx="86" cy="90" r="4" strokeDasharray="2 2" />
+      <circle cx="100" cy="94" r="3" fill={INK} />
+    </>
+  ),
+  glasscase: (
+    <>
+      <rect {...line} x="38" y="28" width="84" height="56" />
+      <path {...line} d="M30 84h100v22H30z" />
+      <path {...thin} d="M46 36l20 20M100 36l14 14" />
+      <rect {...red} x="62" y="66" width="36" height="14" strokeDasharray="4 4" />
+      <circle {...line} cx="80" cy="95" r="4" />
+    </>
+  ),
+  keyhook: (
+    <>
+      <path {...line} d="M30 22h100" />
+      <path {...line} d="M80 22v14q0 8-6 8" />
+      <circle {...line} cx="80" cy="58" r="12" />
+      <path {...line} d="M80 70v30M80 88h10M80 96h6" />
+      <path {...red} d="M74 46q-10 10-6 30M86 46q10 10 6 30" />
+    </>
+  ),
+  cameraphoto: (
+    <>
+      <rect {...line} x="28" y="38" width="104" height="64" rx="6" />
+      <path {...line} d="M56 38l8-12h32l8 12" />
+      <circle {...line} cx="80" cy="70" r="20" />
+      <circle {...thin} cx="80" cy="70" r="11" />
+      <circle cx="118" cy="50" r="4" fill={RED} />
+    </>
+  ),
+  video: (
+    <>
+      <rect {...line} x="22" y="30" width="116" height="66" rx="6" />
+      <path d="M70 48l26 15-26 15z" fill={RED} />
+      <path {...thin} d="M30 104h100" />
+      <circle {...line} cx="58" cy="104" r="3" />
+    </>
+  ),
+  tickets: (
+    <>
+      <path {...line} d="M30 40h80v12a6 6 0 0 0 0 12v12H30V64a6 6 0 0 0 0-12z" transform="rotate(-8 70 58)" />
+      <path {...line} d="M46 54h88v12a6 6 0 0 0 0 12v12H46V78a6 6 0 0 0 0-12z" />
+      <path {...red} d="M110 54v36" strokeDasharray="3 4" />
+      <path {...thin} d="M58 68h40M58 78h28" />
+    </>
+  ),
+  backpack: (
+    <>
+      <path {...line} d="M48 40q0-20 32-20t32 20v62a6 6 0 0 1-6 6H54a6 6 0 0 1-6-6z" />
+      <path {...line} d="M60 62h40v30H60z" />
+      <path {...line} d="M66 20q0-8 14-8t14 8" />
+      <path {...red} d="M68 50h28" strokeWidth={3} />
+    </>
+  ),
+  key: (
+    <>
+      <circle {...line} cx="50" cy="60" r="18" />
+      <circle {...thin} cx="50" cy="60" r="7" />
+      <path {...line} d="M68 60h66M118 60v14M128 60v10" />
+      <path {...red} d="M96 48l-8 24" strokeDasharray="3 3" />
+    </>
+  ),
+  mold: (
+    <>
+      <rect {...line} x="30" y="34" width="100" height="62" rx="10" />
+      <rect {...thin} x="44" y="46" width="72" height="38" rx="4" />
+      <path {...red} d="M60 66q20-18 40 0q-20 18-40 0z" />
+      <circle {...line} cx="80" cy="66" r="3" />
+    </>
+  ),
+  boat: (
+    <>
+      <path {...line} d="M18 76h124l-18 22H36z" />
+      <path {...line} d="M80 76V40M80 40l26 20H80" />
+      <path {...thin} d="M10 106q20-6 40 0t40 0t40 0" />
+      <circle {...red} cx="38" cy="60" r="8" />
+      <path {...red} d="M38 52v-6M38 68v6" />
+    </>
+  ),
+  musicbox: (
+    <>
+      <path {...line} d="M30 66h100v36H30z" />
+      <path {...line} d="M30 66l14-30h100l-14 30" />
+      <path {...thin} d="M44 36l100 0M58 52h60" />
+      <path {...line} d="M46 82h68" />
+      <path {...thin} d="M50 82v10M56 82v10M62 82v10M68 82v10M74 82v10M80 82v10M86 82v10M92 82v10M98 82v10M104 82v10M110 82v10" />
+      <path {...red} d="M140 50q8-6 6-14M150 62q10-8 8-20" />
+    </>
+  ),
+  bag: (
+    <>
+      <rect {...line} x="30" y="44" width="100" height="58" rx="8" />
+      <path {...line} d="M30 44q50-36 100 0M56 44v-6h48v6" />
+      <rect {...line} x="62" y="60" width="36" height="24" rx="4" />
+      <path {...red} d="M40 98q10-8 20 0t20 0" />
+    </>
+  ),
+  parcel: (
+    <>
+      <path {...line} d="M30 46l50-20 50 20v50l-50 20-50-20z" />
+      <path {...line} d="M30 46l50 20 50-20M80 66v50" />
+      <rect {...red} x="92" y="70" width="26" height="16" rx="2" transform="rotate(-20 105 78)" />
+      <path {...thin} d="M54 36l50 20" />
+    </>
+  ),
+
+  // ---------- case 002 places ----------
+  gallery: (
+    <>
+      <path {...line} d="M10 106h140" />
+      <rect {...line} x="56" y="40" width="48" height="34" />
+      <path {...line} d="M48 74h64v32H48z" />
+      <rect {...line} x="14" y="20" width="30" height="44" />
+      <path {...line} d="M29 20v44M14 42h30" />
+      <circle {...red} cx="130" cy="34" r="10" />
+      <path {...red} d="M130 24v-8M130 44v4" />
+    </>
+  ),
+  frontdesk: (
+    <>
+      <path {...line} d="M10 106h140M20 70h80v36M20 70v36" />
+      <path {...line} d="M110 106l30-60M120 106l30-60" />
+      <path {...thin} d="M114 94h26M120 82h26M126 70h26M132 58h22" />
+      <path {...line} d="M40 30v12M34 42h12" />
+      <circle {...line} cx="40" cy="50" r="6" />
+      <path {...red} d="M70 40l6 8h-12z" />
+    </>
+  ),
+  courtyard: (
+    <>
+      <path {...line} d="M10 30q70 20 140 0" />
+      <ellipse {...red} cx="36" cy="46" rx="9" ry="12" />
+      <ellipse {...line} cx="70" cy="52" rx="9" ry="12" />
+      <ellipse {...red} cx="104" cy="52" rx="9" ry="12" />
+      <ellipse {...line} cx="136" cy="44" rx="9" ry="12" />
+      <path {...thin} d="M36 34v-6M70 40v-6M104 40v-6M136 32v-6" />
+      <path {...line} d="M10 106h140" />
+      <path {...thin} d="M30 106l10-22h80l10 22" />
+    </>
+  ),
+  backroom: (
+    <>
+      <path {...line} d="M10 106h140" />
+      <path {...line} d="M24 20h112" />
+      <path {...line} d="M44 20v8M44 28l-10 16h20zM44 44l-8 40h16z" />
+      <path {...red} d="M96 72q0-14 16-14t16 14v30H96z" />
+      <path {...line} d="M88 102h48" />
+    </>
+  ),
+  workshop: (
+    <>
+      <path {...line} d="M10 76h140M24 76v30M136 76v30" />
+      <path {...line} d="M20 20h120M30 20v40M50 20v30M70 20v36M100 20v28M120 20v40" />
+      <path {...line} d="M56 76V64h48v12" />
+      <path {...red} d="M66 64l-6-10h40l-6 10" />
+      <circle {...line} cx="128" cy="64" r="6" />
+    </>
+  ),
+  river: (
+    <>
+      <path {...line} d="M10 60q70-40 140 0" />
+      <path {...line} d="M30 60v14M60 46v28M100 46v28M130 60v14" />
+      <path {...thin} d="M10 88q20-6 40 0t40 0t40 0t30 0M10 100q20-6 40 0t40 0t40 0t30 0" />
+      <circle cx="44" cy="86" r="4" fill={RED} />
+      <circle cx="116" cy="98" r="4" fill={RED} />
+      <rect {...red} x="76" y="76" width="12" height="8" transform="rotate(20 82 80)" />
+    </>
+  ),
+  lanternhouse: (
+    <>
+      <path {...line} d="M20 60l60-36 60 36" />
+      <path {...line} d="M14 64h132M30 64v42M130 64v42M14 106h132" />
+      <path {...line} d="M66 106V80h28v26" />
+      <ellipse {...red} cx="44" cy="80" rx="8" ry="11" />
+      <ellipse {...red} cx="116" cy="80" rx="8" ry="11" />
+      <circle {...line} cx="28" cy="22" r="10" />
+      <path {...thin} d="M44 69v-5M116 69v-5" />
+    </>
+  ),
+
   // ---------- places ----------
   archive: (
     <>
@@ -377,6 +584,42 @@ const ART: Record<string, ReactNode> = {
 };
 
 const PORTRAIT: Record<string, ReactNode> = {
+  tai: (
+    <>
+      <circle {...line} cx="60" cy="44" r="18" />
+      <path {...line} d="M44 34q6-12 16-12t16 12" />
+      <path {...thin} d="M48 46h8M64 46h8M56 46h8M52 56q8 4 16 0" />
+      <path {...line} d="M24 116q2-36 36-40q34 4 36 40" />
+      <path {...red} d="M78 84h14v18H78z" />
+    </>
+  ),
+  bao: (
+    <>
+      <circle {...line} cx="60" cy="44" r="18" />
+      <path {...line} d="M42 42q-2-22 18-22q20 0 18 22l-4-10q-14 4-28 0z" />
+      <path {...line} d="M24 116q2-36 36-40q34 4 36 40" />
+      <path {...red} d="M40 90l40 22" strokeWidth={3} />
+    </>
+  ),
+  thaovy: (
+    <>
+      <circle {...line} cx="60" cy="44" r="18" />
+      <path {...line} d="M42 44q-4-26 18-26t18 26M78 40q6 10 4 22" />
+      <path {...line} d="M24 116q2-36 36-40q34 4 36 40" />
+      <ellipse {...red} cx="86" cy="96" rx="6" ry="8" />
+      <path {...thin} d="M86 88v-6" />
+    </>
+  ),
+  yen: (
+    <>
+      <circle {...line} cx="60" cy="44" r="18" />
+      <path {...line} d="M40 46q-2-28 20-28t20 28q-6-4-10-14q-10 8-30 14z" />
+      <path {...line} d="M24 116q2-36 36-40q34 4 36 40" />
+      <rect {...red} x="48" y="92" width="24" height="16" rx="3" />
+      <circle {...thin} cx="60" cy="100" r="4" />
+    </>
+  ),
+
   mai: (
     <>
       <circle {...line} cx="60" cy="44" r="18" />
@@ -437,3 +680,6 @@ export function Photo({ id, alt, className }: { id: string; alt?: string; classN
     </span>
   );
 }
+
+export const hasArt = (id: string) => id in ART;
+export const hasPortrait = (id: string) => id in PORTRAIT;

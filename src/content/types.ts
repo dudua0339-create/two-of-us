@@ -92,9 +92,26 @@ export interface Ending {
   text: L;
 }
 
+/** How a chapter opens. Checked in order; the first that matches advances the case. */
+export type Gate =
+  | { from: number; ready: true }
+  | { from: number; links: string[]; anyOf?: string[]; orAfterMinutes?: number }
+  | { from: number; suspectsQuestioned: number };
+
+export type AccusationKey = 'culprit' | 'weapon' | 'time' | 'route' | 'motive';
+
 export interface CaseData {
   id: string;
   title: L;
+  /** Play time shown in the case library. */
+  duration: L;
+  /** Places and people have photos in public/img (else ink drawings are used). */
+  photos?: boolean;
+  /** Cover: a photo id when photos is set, otherwise an ink drawing id. */
+  cover: string;
+  /** Neutral cooperation nudge shown when players stall in chapter 3. */
+  nudge?: L;
+  gates: Gate[];
   subtitle: L;
   tagline: L;
   briefing: L;
@@ -116,6 +133,12 @@ export interface CaseData {
     motive: Choice[];
     pillars: { id: 'opportunity' | 'physical' | 'motive'; label: L; valid: string[] }[];
     answer: { culprit: string; weapon: string; time: string; route: string; motive: string };
+    /** Question labels for this case (the generic ones speak of a killer). */
+    labels?: Partial<Record<AccusationKey, L>>;
+    /** Ending shown when a wrong suspect is accused; anything else unsolved is ending D. */
+    wrongEndings: Record<string, string>;
+    /** A fully correct conclusion becomes this ending when the extra trail was followed. */
+    bonus?: { ending: string; found: string[]; team: string[]; askedAny: string[] };
   };
   endings: Ending[];
   truth: L;

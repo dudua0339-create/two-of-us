@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { case001 as C } from '../content/case001';
+import { C } from './activeCase';
 import { isSolo, teamEvidence } from '../engine/selectors';
 import { useT } from '../i18n';
 import { Art } from './art';

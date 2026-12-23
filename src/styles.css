@@ -473,3 +473,22 @@ p { margin: 0 0 .8em; }
 .dossier-portrait { padding: 0; aspect-ratio: 1; border: 4px solid var(--paper); border-radius: 3px; transform: rotate(-1.5deg); }
 .bubble-face { width: 36px; height: 36px; border-radius: 50%; }
 .segmented button, .join-row .btn { white-space: nowrap; }
+
+/* Case library */
+.library-title { font-size: 1.4rem; margin: .4rem 0 .8rem; }
+.library { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 220px), 1fr)); gap: 12px; }
+.case-tile { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; text-align: left; border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); cursor: pointer; }
+.case-tile.on { border-color: var(--red-ink); box-shadow: inset 0 0 0 1px var(--red-ink); }
+.case-tile-cover { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--paper); }
+.case-tile-cover .photo, .case-tile-cover .art { width: 100%; height: 100%; }
+.case-tile-cover .art.ink { padding: 10px; }
+.case-tile-cover .case-stamp { position: absolute; top: 8px; right: 8px; z-index: 2; color: #e9d9b5; border: 2px solid #e9d9b5; background: rgba(155, 47, 47, .85); font-family: var(--serif); font-size: .85rem; padding: 0 .35em; border-radius: 3px; transform: rotate(6deg); }
+.case-tile-body { display: flex; flex-direction: column; gap: .1em; padding: 10px 12px 12px; }
+.case-tile-body strong { font-family: var(--serif); font-size: 1.1rem; }
+.case-card { display: block; margin-top: 14px; }
+.case-info .display { font-size: clamp(1.9rem, 7vw, 2.6rem); }
+/* Ink drawings standing in for photos */
+.art.ink { background: var(--paper); }
+.scene-art.ink, .chapter-art.ink, .briefing-art.ink, .lobby-art.ink { padding: 8px; }
+.place .art.ink { border-radius: 4px; padding: 4px; aspect-ratio: 4 / 3; }
+.suspect .portrait.ink { padding: 4px; }

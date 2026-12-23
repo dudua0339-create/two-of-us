@@ -175,6 +175,7 @@ const ui = {
   reviewBefore: { vi: 'Xem lại trước khi nộp', en: 'Review before submitting' },
   notesSolo: { vi: 'Sổ tay', en: 'Notebook' },
   boardWaiting: { vi: 'Đã trả lời hết câu hỏi hiện có. Câu hỏi mới sẽ xuất hiện khi cuộc điều tra tiến xa hơn.', en: 'All open questions are answered. New ones appear as the investigation moves on.' },
+  libraryTitle: { vi: 'Chọn một vụ án', en: 'Pick a case' },
 } satisfies Record<string, L>;
 
 const HINT_LEVELS: Record<Lang, string[]> = { vi: ['Gợi mở', 'Manh mối', 'Lời giải'], en: ['Nudge', 'Clue', 'Solution'] };

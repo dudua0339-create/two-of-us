@@ -16,8 +16,6 @@ import {
   visibleEvidence,
 } from './selectors';
 
-/** Minutes in Chapter 1 before Chapter 2 opens on its own (anti-softlock). */
-export const CH1_AUTO_MINUTES = 7;
 /** Minutes in Chapter 3 before the neutral cooperation nudge appears. */
 export const CH3_NUDGE_MINUTES = 10;
 
@@ -56,13 +54,18 @@ function setChapter(s: GameState, chapter: number, now: number): GameState {
 /** Apply every chapter gate until the state is stable. */
 export function advance(c: CaseData, s: GameState, now: number): GameState {
   for (let guard = 0; guard < 8; guard++) {
-    const ch = s.chapter;
-    if (ch === 0 && s.ready.p1 && s.ready.p2) s = setChapter(s, 1, now);
-    else if (ch === 1 && (s.links.L_TIME || now - s.chapterAt >= CH1_AUTO_MINUTES * 60_000)) s = setChapter(s, 2, now);
-    else if (ch === 2 && suspectsQuestioned(c, s) >= 3) s = setChapter(s, 3, now);
-    else if (ch === 3 && s.links.L_ROUTE && (s.links.L_LIGHT || s.links.L_SHIFT)) s = setChapter(s, 4, now);
-    else if (ch === 5 && s.ready.p1 && s.ready.p2) s = setChapter(s, 6, now);
-    else break;
+    const gate = c.gates.find((g) => g.from === s.chapter);
+    if (!gate) break;
+    let open = false;
+    if ('ready' in gate) open = Boolean(s.ready.p1 && s.ready.p2);
+    else if ('suspectsQuestioned' in gate) open = suspectsQuestioned(c, s) >= gate.suspectsQuestioned;
+    else {
+      const linked = gate.links.every((id) => s.links[id]) && (!gate.anyOf || gate.anyOf.some((id) => s.links[id]));
+      const timedOut = gate.orAfterMinutes !== undefined && now - s.chapterAt >= gate.orAfterMinutes * 60_000;
+      open = linked || timedOut;
+    }
+    if (!open) break;
+    s = setChapter(s, s.chapter + 1, now);
   }
   return s;
 }
@@ -77,18 +80,14 @@ export function evaluate(c: CaseData, s: GameState, p: Proposal) {
     return chosen && pl.valid.includes(chosen) && team.includes(chosen);
   }).length;
 
-  let id: string;
-  switch (p.answers.culprit) {
-    case 'duy': id = 'B'; break;
-    case 'khai': id = 'C'; break;
-    case 'ha': id = 'F'; break;
-    case ans.culprit:
-      if (answersCorrect === 5 && pillarsValid === 3) {
-        const hidden = s.found.E12 && team.includes('DOC05') && (s.asked.d6 || s.asked.d5);
-        id = hidden ? 'E' : 'A';
-      } else id = 'D';
-      break;
-    default: id = 'D';
+  let id = 'D';
+  const wrong = c.accusation.wrongEndings[p.answers.culprit];
+  if (wrong) id = wrong;
+  else if (p.answers.culprit === ans.culprit && answersCorrect === 5 && pillarsValid === 3) {
+    const b = c.accusation.bonus;
+    const bonus =
+      b && b.found.every((e) => s.found[e]) && b.team.every((e) => team.includes(e)) && b.askedAny.some((q) => s.asked[q]);
+    id = bonus ? b!.ending : 'A';
   }
   return { id, answersCorrect, pillarsValid };
 }
