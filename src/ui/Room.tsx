@@ -9,7 +9,7 @@ import { getBackend } from '../sync';
 import { localBackend } from '../sync/local';
 import type { Online, RoomConnection } from '../sync/types';
 import { LangToggle } from './App';
-import { Art } from './art';
+import { Photo } from './art';
 import { EvidenceCard } from './EvidenceCard';
 import { Ending } from './Ending';
 import { Game } from './Game';
@@ -154,7 +154,7 @@ function Lobby({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
     <div className="screen">
       <TopBar ctx={ctx} onLeave={onLeave} />
       <main className="narrow center">
-        <Art id="hotel" className="lobby-art" />
+        <Photo id="cover" className="lobby-art" />
         <h1 className="display small">{t('waitingPartner')}</h1>
         <p className="muted">{t('shareCode')}</p>
         <div className="big-code num" aria-label={t('roomCode')}>{ctx.code}</div>
@@ -187,7 +187,7 @@ function Briefing({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
       <TopBar ctx={ctx} onLeave={onLeave} />
       <main className="narrow">
         <div className="briefing-hero">
-          <Art id="hotel" className="briefing-art" />
+          <Photo id="cover" className="briefing-art" />
           <div>
             <p className="kicker">{l(C.chapters[0].title)}</p>
             <h1 className="display small">{l(C.title)}</h1>

@@ -450,3 +450,26 @@ p { margin: 0 0 .8em; }
   .question-card h2 { font-size: 1.15rem; }
   .toast { padding: .5em .8em; font-size: .85rem; }
 }
+
+/* Photos: fictional places and people, one shared old-film treatment so they read as one set. */
+.photo { position: relative; display: block; overflow: hidden; background: #1a1614; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.28) contrast(1.06) brightness(.96); }
+.photo::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; opacity: .35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, .55);
+}
+.case-cover { padding: 0; background: #1a1614; }
+.cover-art { aspect-ratio: 4 / 3; max-width: none; }
+@media (min-width: 760px) { .case-cover { padding: 0; display: block; } .cover-art { height: 100%; aspect-ratio: auto; } }
+.case-cover .case-stamp { z-index: 2; color: #e9d9b5; border-color: #e9d9b5; background: rgba(155, 47, 47, .85); }
+.chapter-art, .briefing-art, .lobby-art { padding: 0; aspect-ratio: 4 / 3; border-radius: 6px; border: 4px solid var(--paper); }
+.lobby-art { width: 220px; }
+.place .photo { aspect-ratio: 4 / 3; width: 100%; border-radius: 4px; }
+.place:disabled .photo img { filter: grayscale(1) brightness(.5); }
+.scene-art { padding: 0; aspect-ratio: 4 / 3; max-height: none; border: 6px solid var(--paper); border-radius: 4px; box-shadow: 0 8px 20px rgba(0, 0, 0, .45); transform: rotate(-.6deg); }
+.suspect .portrait { width: 64px; height: 64px; padding: 0; border-radius: 50%; border: 3px solid var(--paper); margin: 0 auto 4px; }
+.suspect.on .portrait { border-color: var(--brass-ink); }
+.dossier-portrait { padding: 0; aspect-ratio: 1; border: 4px solid var(--paper); border-radius: 3px; transform: rotate(-1.5deg); }
+.bubble-face { width: 36px; height: 36px; border-radius: 50%; }
+.segmented button, .join-row .btn { white-space: nowrap; }

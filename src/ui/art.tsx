@@ -428,3 +428,12 @@ export function Portrait({ id, className }: { id: string; className?: string }) 
     </svg>
   );
 }
+
+/** Real-photo look (AI-generated, fictional places and people) with a shared old-film treatment. */
+export function Photo({ id, alt, className }: { id: string; alt?: string; className?: string }) {
+  return (
+    <span className={`photo ${className ?? ''}`}>
+      <img src={`${import.meta.env.BASE_URL}img/${id}.webp`} alt={alt ?? ''} loading="lazy" decoding="async" />
+    </span>
+  );
+}

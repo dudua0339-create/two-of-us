@@ -5,7 +5,7 @@ import { newGame, type Mode } from '../engine/state';
 import { LangContext, useT } from '../i18n';
 import { cleanCode, getBackend, newRoomCode } from '../sync';
 import { localBackend } from '../sync/local';
-import { Art } from './art';
+import { Photo } from './art';
 import { Room } from './Room';
 import { load, save } from './storage';
 
@@ -138,7 +138,7 @@ function Home({ onEnter }: { onEnter: (ref: RoomRef) => void }) {
       <main className="home-main">
         <section className="case-card">
           <div className="case-cover">
-            <Art id="hotel" className="cover-art" label={l(case001.title)} />
+            <Photo id="cover" className="cover-art" alt={l(case001.title)} />
             <span className="case-stamp">001</span>
           </div>
           <div className="case-info">

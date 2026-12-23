@@ -17,7 +17,7 @@ import {
 } from '../engine/selectors';
 import type { LogEntry } from '../engine/state';
 import { useT, type UIKey } from '../i18n';
-import { Art, Portrait } from './art';
+import { Art, Photo } from './art';
 import { BoardTab } from './Board';
 import { EvidenceCard, holderInfo } from './EvidenceCard';
 import { FinalTab } from './Final';
@@ -111,7 +111,7 @@ function FileTab({ ctx }: { ctx: Ctx }) {
   return (
     <div className="narrow">
       <div className="chapter-head">
-        <Art id="hotel" className="chapter-art" />
+        <Photo id="cover" className="chapter-art" />
         <div>
           <p className="kicker">{l(chapter.title)}</p>
           <div className="chapter-track" aria-label={t('progress', { n: state.chapter, total: 6 })}>
@@ -244,7 +244,7 @@ function SceneTab({ ctx }: { ctx: Ctx }) {
           const n = locked ? 0 : todo(x.id);
           return (
             <button key={x.id} role="tab" aria-selected={x.id === loc} className={`place ${x.id === loc ? 'on' : ''}`} disabled={locked} onClick={() => setLoc(x.id)}>
-              <Art id={x.id} />
+              <Photo id={x.id} />
               <span className="place-name">{l(x.name)}</span>
               {locked ? <span className="small muted">{t('unlocksIn', { n: x.minChapter })}</span> : n > 0 && <span className="dot">{n}</span>}
             </button>
@@ -253,7 +253,7 @@ function SceneTab({ ctx }: { ctx: Ctx }) {
       </div>
 
       <section className="scene">
-        <Art id={location.id} className="scene-art" label={l(location.name)} />
+        <Photo id={location.id} className="scene-art" alt={l(location.name)} />
         <div className="scene-caption">
           <h2>{l(location.name)}</h2>
           <p className="muted small">{l(location.desc)}</p>
@@ -363,7 +363,7 @@ function InterrogateTab({ ctx }: { ctx: Ctx }) {
           const ready = s.questions.filter((q) => questionStatus(C, state, slot, q) === 'open').length;
           return (
             <button key={s.id} role="tab" aria-selected={s.id === sid} className={`suspect ${s.id === sid ? 'on' : ''}`} onClick={() => setSid(s.id)}>
-              <Portrait id={s.id} />
+              <Photo id={s.id} className="portrait" alt={s.name} />
               <span className="suspect-name">{s.name.split(' ').pop()}</span>
               <span className="num small muted">{n}/{s.questions.length}</span>
               {ready > 0 && <span className="dot">{ready}</span>}
@@ -373,7 +373,7 @@ function InterrogateTab({ ctx }: { ctx: Ctx }) {
       </div>
 
       <section className="dossier">
-        <Portrait id={suspect.id} className="dossier-portrait" />
+        <Photo id={suspect.id} className="dossier-portrait" alt={suspect.name} />
         <div>
           <h2>{suspect.name}</h2>
           <p className="small muted">{suspect.age} · {l(suspect.role)}</p>
@@ -393,7 +393,7 @@ function InterrogateTab({ ctx }: { ctx: Ctx }) {
               </div>
               {asked ? (
                 <div className="bubble answer">
-                  <Portrait id={suspect.id} className="bubble-face" />
+                  <Photo id={suspect.id} className="bubble-face" />
                   <div>
                     <p>{l(q.a)}</p>
                     {!solo && <p className="muted small">{t('askedBy', { who: asked.by === slot ? t('you') : t('partner') })}</p>}
