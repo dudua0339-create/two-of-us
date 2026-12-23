@@ -11,8 +11,11 @@ export function isAvailable(state: GameState, item: { hiddenOn?: string[] }): bo
   return !item.hiddenOn?.includes(state.difficulty);
 }
 
-/** Evidence ids a given player can currently see. Partner-private items appear only once sent. */
+export const isSolo = (state: GameState) => state.mode === 'solo';
+
+/** Evidence ids a given player can currently see. Partner-private items appear only once sent (solo sees both files). */
 export function visibleEvidence(c: CaseData, state: GameState, slot: Slot): string[] {
+  if (isSolo(state) && slot === 'p1') return teamEvidence(c, { ...state, mode: 'duo' });
   const out = new Set<string>();
   for (const id of c.startingEvidence[slot]) out.add(id);
   for (const id of Object.keys(state.found)) {
@@ -35,6 +38,7 @@ export function teamEvidence(c: CaseData, state: GameState): string[] {
 
 /** Private evidence the slot owns that the partner cannot see yet. */
 export function canSend(c: CaseData, state: GameState, slot: Slot, id: string): boolean {
+  if (isSolo(state)) return false;
   const e = evidenceById(c, id);
   if (!e || e.holder !== slot) return false;
   if (!visibleEvidence(c, state, slot).includes(id)) return false;
@@ -45,7 +49,7 @@ export type HotspotStatus = 'locked' | 'partner' | 'open' | 'done';
 
 export function hotspotStatus(_c: CaseData, state: GameState, slot: Slot, h: Hotspot): HotspotStatus {
   if (!isAvailable(state, h) || state.chapter < h.minChapter) return 'locked';
-  if (h.examiner && h.examiner !== slot) return state.examined[h.id] ? 'done' : 'partner';
+  if (h.examiner && h.examiner !== slot && !isSolo(state)) return state.examined[h.id] ? 'done' : 'partner';
   return state.examined[h.id] ? 'done' : 'open';
 }
 
@@ -89,4 +93,27 @@ export function hintGoal(chapter: number): string {
 export function nextHintLevel(state: GameState): number {
   const goal = hintGoal(state.chapter);
   return Object.values(state.hints).filter((h) => hintGoal(h.chapter) === goal).length;
+}
+
+// ---------------------------------------------------------------- Pin board
+
+export function boardQuestions(c: CaseData, state: GameState) {
+  return c.links.filter((l) => state.chapter >= l.minChapter);
+}
+
+/** Evidence still worth trying on a question: after two misses, only the pieces that belong there stay lit. */
+export function dimmedFor(c: CaseData, state: GameState, linkId: string, slot: Slot): Set<string> {
+  const link = c.links.find((l) => l.id === linkId);
+  if (!link || (state.misses[linkId] ?? 0) < 2) return new Set();
+  return new Set(visibleEvidence(c, state, slot).filter((id) => !link.requires.includes(id)));
+}
+
+/** Required pieces of a question the player cannot see yet (sitting in the partner's file, or not found). */
+export function missingFor(c: CaseData, state: GameState, linkId: string, slot: Slot) {
+  const link = c.links.find((l) => l.id === linkId)!;
+  const vis = visibleEvidence(c, state, slot);
+  const pinned = state.pins[linkId] ?? {};
+  const unseen = link.requires.filter((id) => !vis.includes(id) && !pinned[id]);
+  const inPartnerFile = unseen.filter((id) => visibleEvidence(c, state, other(slot)).includes(id));
+  return { unseen: unseen.length, inPartnerFile: isSolo(state) ? 0 : inPartnerFile.length };
 }

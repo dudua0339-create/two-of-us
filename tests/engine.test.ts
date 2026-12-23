@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { case001 as C } from '../src/content/case001';
 import { reduce, type Action } from '../src/engine/reducer';
 import { newGame, type GameState } from '../src/engine/state';
-import { questionStatus, visibleEvidence } from '../src/engine/selectors';
+import { dimmedFor, questionStatus, visibleEvidence } from '../src/engine/selectors';
 import type { Slot } from '../src/content/types';
 
 let clock = 1_000_000;
@@ -10,14 +10,20 @@ const now = () => (clock += 1000);
 
 type Act = Action extends infer A ? (A extends Action ? Omit<A, 'now'> & { now?: number } : never) : never;
 
-function play(s: GameState, ...acts: Act[]): GameState {
-  for (const a of acts) s = reduce(C, s, { ...a, now: a.now ?? now() } as Action);
+function play(s: GameState, ...acts: Array<Act | Act[]>): GameState {
+  acts = acts.flat() as Act[];
+  for (const a of acts as Act[]) s = reduce(C, s, { ...a, now: a.now ?? now() } as Action);
   return s;
 }
 const ex = (slot: Slot, hotspot: string) => ({ type: 'examine' as const, slot, hotspot });
 const ask = (slot: Slot, question: string) => ({ type: 'ask' as const, slot, question });
 const send = (slot: Slot, evidence: string) => ({ type: 'send' as const, slot, evidence });
-const link = (slot: Slot, claim: string, evidence: string[]) => ({ type: 'link' as const, slot, claim, evidence });
+const CLAIM: Record<string, string> = { c_time: 'L_TIME', c_route: 'L_ROUTE', c_light: 'L_LIGHT', c_shift: 'L_SHIFT', c_window: 'L_TIME' };
+/** Pin each piece under the board question (kept as one helper so the scenarios read as before). */
+function link(slot: Slot, claim: string, evidence: string[]) {
+  return evidence.map((e) => ({ type: 'pin' as const, slot, link: CLAIM[claim], evidence: e }));
+}
+
 
 function start(difficulty: 'medium' | 'hard' = 'medium') {
   let s = newGame('case001', difficulty, now());
@@ -88,17 +94,40 @@ describe('Case 001 engine', () => {
     expect(s.found.E05A).toBeUndefined();
   });
 
-  it('a link needs every piece visible to the person making it', () => {
+  it('a player can only pin evidence they can see', () => {
     let s = play(start(), ex('p2', 'h_shelf'), ex('p1', 'h_watch'));
     s = play(s, link('p1', 'c_time', ['E02', 'E05A']));
     expect(s.links.L_TIME).toBeUndefined();
-    expect(s.lastAttempt?.ok).toBe(false);
+    expect(s.pins.L_TIME?.E05A).toBeUndefined();
   });
 
-  it('a wrong claim with the right evidence fails', () => {
-    let s = play(start(), ex('p2', 'h_shelf'), ex('p2', 'h_watch'));
-    s = play(s, link('p2', 'c_window', ['E02', 'E05A']));
+  it('a wrong piece on a question counts a miss, and two misses dim the board', () => {
+    let s = play(start(), ex('p2', 'h_shelf'), ex('p2', 'h_watch'), ex('p2', 'h_window'));
+    s = play(s, { type: 'pin', slot: 'p2', link: 'L_TIME', evidence: 'E04' });
+    expect(s.misses.L_TIME).toBe(1);
+    expect(s.lastAttempt?.ok).toBe(false);
+    s = play(s, { type: 'pin', slot: 'p2', link: 'L_TIME', evidence: 'DOC04' });
+    expect([...dimmedFor(C, s, 'L_TIME', 'p2')]).toContain('E04');
+    expect([...dimmedFor(C, s, 'L_TIME', 'p2')]).not.toContain('E02');
+    s = play(s, { type: 'pin', slot: 'p2', link: 'L_TIME', evidence: 'E02' });
     expect(s.links.L_TIME).toBeUndefined();
+    s = play(s, { type: 'pin', slot: 'p2', link: 'L_TIME', evidence: 'E05A' });
+    expect(s.links.L_TIME).toBeDefined();
+  });
+
+  it('solo mode: one player sees both files and plays the case alone', () => {
+    let s = newGame('case001', 'medium', now(), 'solo');
+    s = play(s, { type: 'join', cid: 'me' }, { type: 'ready', slot: 'p1', value: true });
+    expect(s.chapter).toBe(1);
+    expect(visibleEvidence(C, s, 'p1')).toEqual(expect.arrayContaining(['E10', 'E15']));
+    s = play(s, ex('p1', 'h_shelf'), ex('p1', 'h_watch'), link('p1', 'c_time', ['E02', 'E05A']));
+    expect(s.chapter).toBe(2);
+    s = play(s, ask('p1', 'm1'), ask('p1', 'k1'), ask('p1', 'h1'), ex('p1', 'h_floor'), ex('p1', 'h_cartstation'));
+    s = play(s, link('p1', 'c_route', ['E06', 'E07', 'E15']), ex('p1', 'h_invoices'), ex('p1', 'h_notice'), link('p1', 'c_light', ['E11', 'DOC08']));
+    s = play(s, ex('p1', 'h_laundry'), ex('p1', 'h_tools'), { type: 'ready', slot: 'p1', value: true });
+    expect(s.chapter).toBe(6);
+    s = play(s, { type: 'propose', slot: 'p1', proposal: { answers: goodAnswers, pillars: { opportunity: 'E15', physical: 'E13', motive: 'E11' } } }, { type: 'confirm', slot: 'p1' });
+    expect(s.ending?.id).toBe('A');
   });
 
   it('chapter 2 opens on its own after 7 minutes (no softlock)', () => {

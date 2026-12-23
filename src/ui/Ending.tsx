@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { case001 as C } from '../content/case001';
-import { teamEvidence } from '../engine/selectors';
+import { isSolo, teamEvidence } from '../engine/selectors';
 import { useT } from '../i18n';
+import { Art } from './art';
 import { TopBar, type Ctx } from './Room';
 
 export function Ending({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
@@ -21,7 +22,8 @@ export function Ending({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
     <div className="screen">
       <TopBar ctx={ctx} onLeave={onLeave} />
       <main className="narrow">
-        <p className="eyebrow">{t('ending')} {ending.id}</p>
+        <Art id={solved ? 'seal' : 'folder'} className="ending-art" />
+        <p className="kicker">{t('ending')} {ending.id}</p>
         <h1 className={`display small ${solved ? 'solved' : ''}`}>{l(data.title)}</h1>
         <div className="prose">{l(data.text).split('\n\n').map((p, i) => <p key={i}>{p}</p>)}</div>
 
@@ -38,7 +40,7 @@ export function Ending({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
             <div><dt>{t('hintsUsed')}</dt><dd>{Object.keys(state.hints).length}/3</dd></div>
             <div><dt>{t('answers')}</dt><dd>{ending.answersCorrect}/5</dd></div>
             <div><dt>{t('pillars')}</dt><dd>{ending.pillarsValid}/3</dd></div>
-            <div><dt>{t('contributions')}</dt><dd>Analyst {contributions('p1')} · Observer {contributions('p2')}</dd></div>
+            {!isSolo(state) && <div><dt>{t('contributions')}</dt><dd>Analyst {contributions('p1')} · Observer {contributions('p2')}</dd></div>}
           </dl>
         </section>
 

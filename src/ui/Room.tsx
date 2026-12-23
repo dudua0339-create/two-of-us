@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { case001 as C } from '../content/case001';
 import type { Slot } from '../content/types';
 import type { Action } from '../engine/reducer';
-import { other, visibleEvidence, evidenceById } from '../engine/selectors';
+import { evidenceById, isSolo, other, visibleEvidence } from '../engine/selectors';
 import type { GameState } from '../engine/state';
 import { useT } from '../i18n';
 import { getBackend } from '../sync';
+import { localBackend } from '../sync/local';
 import type { Online, RoomConnection } from '../sync/types';
 import { LangToggle } from './App';
+import { Art } from './art';
 import { EvidenceCard } from './EvidenceCard';
 import { Ending } from './Ending';
 import { Game } from './Game';
@@ -26,7 +28,7 @@ export interface Ctx {
   code: string;
 }
 
-export function Room({ code, onLeave }: { code: string; onLeave: () => void }) {
+export function Room({ code, solo, onLeave }: { code: string; solo: boolean; onLeave: () => void }) {
   const { t } = useT();
   const [status, setStatus] = useState<Status>('connecting');
   const [state, setState] = useState<GameState | null>(null);
@@ -40,7 +42,7 @@ export function Room({ code, onLeave }: { code: string; onLeave: () => void }) {
     let c: RoomConnection | null = null;
     (async () => {
       try {
-        const backend = await getBackend();
+        const backend = solo ? localBackend : await getBackend();
         if (!(await backend.roomExists(code))) return !cancelled && setStatus('notfound');
         if (cancelled) return;
         c = backend.connect(code);
@@ -62,7 +64,7 @@ export function Room({ code, onLeave }: { code: string; onLeave: () => void }) {
       cancelled = true;
       c?.close();
     };
-  }, [code, cid]);
+  }, [code, cid, solo]);
 
   const slot: Slot | null = state
     ? ((['p1', 'p2'] as Slot[]).find((s) => state.players[s]?.cid === cid) ?? null)
@@ -107,7 +109,7 @@ export function Room({ code, onLeave }: { code: string; onLeave: () => void }) {
   }
 
   const ctx: Ctx = { state, slot, online, dispatch, code };
-  if (!state.players[other(slot)]) return <Lobby ctx={ctx} onLeave={onLeave} />;
+  if (!isSolo(state) && !state.players[other(slot)]) return <Lobby ctx={ctx} onLeave={onLeave} />;
   if (state.ending) return <Ending ctx={ctx} onLeave={onLeave} />;
   if (state.chapter === 0) return <Briefing ctx={ctx} onLeave={onLeave} />;
   return <Game ctx={ctx} onLeave={onLeave} />;
@@ -120,14 +122,19 @@ export function TopBar({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
   return (
     <header className="topbar">
       <div className="topbar-title">
-        <span className="eyebrow">{l(C.subtitle)}</span>
         <strong>{l(C.title)}</strong>
       </div>
       <div className="topbar-right">
-        <span className="pill mono" title={t('roomCode')}>{code}</span>
-        <span className={`presence ${partnerOnline ? 'on' : 'off'}`} title={`${t('partner')}: ${partnerOnline ? t('online') : t('offline')}`}>
-          <span className="presence-label">{t('partner')}</span>
-        </span>
+        {isSolo(state) ? (
+          <span className="pill">{t('modeSolo')}</span>
+        ) : (
+          <>
+            <span className="pill num" title={t('roomCode')}>{code}</span>
+            <span className={`presence ${partnerOnline ? 'on' : 'off'}`} title={`${t('partner')}: ${partnerOnline ? t('online') : t('offline')}`}>
+              <span className="presence-label">{t('partner')}</span>
+            </span>
+          </>
+        )}
         {state.chapter > 0 && <span className="pill">{state.chapter}/6</span>}
         <LangToggle />
         <button className="btn ghost small" onClick={onLeave} aria-label={t('leave')} title={t('leave')}>
@@ -140,17 +147,17 @@ export function TopBar({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
 }
 
 function Lobby({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
-  const { t, l } = useT();
+  const { t } = useT();
   const [copied, setCopied] = useState(false);
   const link = `${location.origin}${location.pathname}?room=${ctx.code}`;
   return (
     <div className="screen">
       <TopBar ctx={ctx} onLeave={onLeave} />
       <main className="narrow center">
-        <p className="eyebrow">{l(C.subtitle)}</p>
+        <Art id="hotel" className="lobby-art" />
         <h1 className="display small">{t('waitingPartner')}</h1>
         <p className="muted">{t('shareCode')}</p>
-        <div className="big-code mono" aria-label={t('roomCode')}>{ctx.code}</div>
+        <div className="big-code num" aria-label={t('roomCode')}>{ctx.code}</div>
         <button
           className="btn"
           onClick={() => {
@@ -159,7 +166,7 @@ function Lobby({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
         >
           {copied ? t('copied') : t('copyLink')}
         </button>
-        <p className="mono muted small break">{link}</p>
+        <p className="num muted small break">{link}</p>
         <div className="spinner" aria-hidden />
       </main>
     </div>
@@ -169,9 +176,9 @@ function Lobby({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
 function Briefing({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
   const { t, l } = useT();
   const { state, slot, dispatch } = ctx;
-  const role = C.roles[slot];
+  const solo = isSolo(state);
   const mine = visibleEvidence(C, state, slot);
-  const privateIds = mine.filter((id) => evidenceById(C, id)?.holder === slot);
+  const privateIds = mine.filter((id) => evidenceById(C, id)?.holder !== 'shared');
   const sharedIds = mine.filter((id) => evidenceById(C, id)?.holder === 'shared');
   const meReady = Boolean(state.ready[slot]);
   const partnerReady = Boolean(state.ready[other(slot)]);
@@ -179,25 +186,33 @@ function Briefing({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
     <div className="screen">
       <TopBar ctx={ctx} onLeave={onLeave} />
       <main className="narrow">
-        <p className="eyebrow">{l(C.chapters[0].title)}</p>
-        <h1 className="display small">{l(C.title)}</h1>
+        <div className="briefing-hero">
+          <Art id="hotel" className="briefing-art" />
+          <div>
+            <p className="kicker">{l(C.chapters[0].title)}</p>
+            <h1 className="display small">{l(C.title)}</h1>
+          </div>
+        </div>
         <div className="prose">{l(C.briefing).split('\n\n').map((p, i) => <p key={i}>{p}</p>)}</div>
 
-        <section className={`role-card ${slot}`}>
-          <p className="eyebrow">{t('youAre')}</p>
-          <h2>{l(role.name)}</h2>
-          <p>{l(role.brief)}</p>
-        </section>
+        {solo ? (
+          <section className="role-strip solo"><p>{t('soloRole')}</p></section>
+        ) : (
+          <section className={`role-card ${slot}`}>
+            <h2>{t('youAre')}: {l(C.roles[slot].name)}</h2>
+            <p>{l(C.roles[slot].brief)}</p>
+          </section>
+        )}
 
-        <h3 className="section-title">{t('privateCards')}</h3>
-        <div className="stack">{privateIds.map((id) => <EvidenceCard key={id} ctx={ctx} id={id} defaultOpen />)}</div>
-        <h3 className="section-title">{t('sharedFiles')}</h3>
-        <div className="stack">{sharedIds.map((id) => <EvidenceCard key={id} ctx={ctx} id={id} />)}</div>
+        <h2 className="section-title">{t(solo ? 'bothFiles' : 'privateCards')}</h2>
+        <div className="polaroid-grid">{privateIds.map((id) => <EvidenceCard key={id} ctx={ctx} id={id} />)}</div>
+        <h2 className="section-title">{t('sharedFiles')}</h2>
+        <div className="polaroid-grid">{sharedIds.map((id) => <EvidenceCard key={id} ctx={ctx} id={id} />)}</div>
 
         <div className="ready-bar">
-          <span className={partnerReady ? 'ok' : 'muted'}>{partnerReady ? t('partnerReady') : t('partnerNotReady')}</span>
+          {!solo && <span className={partnerReady ? 'ok' : 'muted'}>{partnerReady ? t('partnerReady') : t('partnerNotReady')}</span>}
           <button className={`btn ${meReady ? '' : 'primary'}`} onClick={() => dispatch({ type: 'ready', value: !meReady })}>
-            {meReady ? t('notReady') : t('ready')}
+            {solo ? t('startInvestigation') : meReady ? t('notReady') : t('ready')}
           </button>
         </div>
       </main>

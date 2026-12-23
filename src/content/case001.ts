@@ -479,26 +479,13 @@ export const case001: CaseData = {
     },
   ],
 
-  claims: [
-    { id: 'c_time', text: t('An Vy bị tấn công khoảng 21:17 tại phòng lưu trữ', 'An Vy was attacked around 21:17 in the archive room') },
-    { id: 'c_window', text: t('Có người đột nhập và rời đi qua cửa sổ', 'Someone broke in and left through the window') },
-    { id: 'c_route', text: t('Một vật nặng được đưa từ phòng lưu trữ xuống B1 bằng xe đẩy và thang tải', 'Something heavy was moved from the archive down to B1 by cart and freight lift') },
-    { id: 'c_servicedoor', text: t('Thi thể được đưa ra ngoài qua cửa dịch vụ', 'The body was taken outside through the service door') },
-    { id: 'c_light', text: t('Kho giặt cũ bị niêm phong nhưng chưa từng được sửa – một căn phòng không ai mở', 'The old laundry room was sealed but never repaired – a room nobody would open') },
-    { id: 'c_shift', text: t('Người đẩy xe lúc 21:26 không phải nhân viên giặt là', 'Whoever pushed the cart at 21:26 was not laundry staff') },
-    { id: 'c_left', text: t('An Vy tự rời khách sạn trước 22:00', 'An Vy left the hotel on her own before 22:00') },
-    { id: 'c_duy', text: t('Duy chỉ đến phòng lưu trữ sau thời điểm xảy ra án', 'Duy only reached the archive after the attack') },
-    { id: 'c_sleeve', text: t('Người đẩy xe mặc chiếc blazer quản lý đã được khâu sửa cổ tay', 'The cart was pushed by someone wearing the manager\'s blazer with the repaired cuff') },
-    { id: 'c_camera', text: t('Camera bị tắt đột xuất để che giấu vụ án', 'The camera was switched off unexpectedly to cover the crime') },
-  ],
-
   links: [
-    { id: 'L_TIME', claim: 'c_time', requires: ['E02', 'E05A'], result: t('Hai nguồn độc lập cùng chỉ một thời điểm: khoảng 21:17.', 'Two independent sources agree: around 21:17.') },
-    { id: 'L_ROUTE', claim: 'c_route', requires: ['E06', 'E07', 'E15'], result: t('Một chuyến xe đẩy duy nhất, rời đế 21:20, xuống B1 lúc 21:25. Câu hỏi còn lại: ở B1, nó được đưa vào đâu?', 'One single cart trip, off the dock at 21:20, down to B1 at 21:25. Remaining question: where in B1 did it go?') },
-    { id: 'L_LIGHT', claim: 'c_light', requires: ['E11', 'DOC08'], result: t('Hóa đơn thay đèn đã được thanh toán, nhưng căn phòng thì bị niêm phong. Không ai được vào để kiểm tra.', 'The lighting invoice was paid, yet the room was sealed. Nobody could go in to check.') },
-    { id: 'L_SHIFT', claim: 'c_shift', requires: ['E08', 'DOC02'], result: t('Không có nhân viên giặt là nào trong ca đêm. Người đẩy xe là người khác.', 'No laundry staff were on the night shift. Someone else pushed that cart.') },
-    { id: 'L_DUY', claim: 'c_duy', requires: ['BARRIER', 'DOC05'], result: t('Duy cách khách sạn 8 km lúc 21:05 và chỉ quay lại lúc 21:41. Anh ta đến sau.', 'Duy was 8 km away at 21:05 and only returned at 21:41. He arrived afterwards.') },
-    { id: 'L_SLEEVE', claim: 'c_sleeve', requires: ['E16', 'E14', 'UNIFORM'], result: t('Viền cổ tay trong ảnh, sợi chỉ xoắn đôi và phiếu sửa đồ cùng chỉ về một chiếc áo.', 'The cuff band in the still, the double-twist thread and the repair slip all point to one garment.') },
+    { id: 'L_TIME', minChapter: 1, question: t('Vụ việc xảy ra lúc nào?', 'When did it happen?'), requires: ['E02', 'E05A'], result: t('Hai nguồn độc lập cùng chỉ một thời điểm: khoảng 21:17.', 'Two independent sources agree: around 21:17.') },
+    { id: 'L_ROUTE', minChapter: 3, question: t('Thứ gì đã rời phòng lưu trữ, và đi đường nào?', 'What left the archive room, and which way did it go?'), requires: ['E06', 'E07', 'E15'], result: t('Một chuyến xe đẩy duy nhất, rời đế 21:20, xuống B1 lúc 21:25. Câu hỏi còn lại: ở B1, nó được đưa vào đâu?', 'One single cart trip, off the dock at 21:20, down to B1 at 21:25. Remaining question: where in B1 did it go?') },
+    { id: 'L_LIGHT', minChapter: 3, question: t('Vì sao một căn phòng ở B1 chắc chắn không ai mở?', 'Why would nobody ever open a certain room in B1?'), requires: ['E11', 'DOC08'], result: t('Hóa đơn thay đèn đã được thanh toán, nhưng căn phòng thì bị niêm phong. Không ai được vào để kiểm tra.', 'The lighting invoice was paid, yet the room was sealed. Nobody could go in to check.') },
+    { id: 'L_SHIFT', minChapter: 3, question: t('Người đẩy xe lúc 21:26 có phải nhân viên giặt là không?', 'Was the person pushing the cart at 21:26 laundry staff?'), requires: ['E08', 'DOC02'], result: t('Không có nhân viên giặt là nào trong ca đêm. Người đẩy xe là người khác.', 'No laundry staff were on the night shift. Someone else pushed that cart.') },
+    { id: 'L_DUY', minChapter: 3, question: t('Duy có mặt ở khách sạn lúc xảy ra vụ việc không?', 'Was Duy at the hotel when it happened?'), requires: ['BARRIER', 'DOC05'], result: t('Duy cách khách sạn 8 km lúc 21:05 và chỉ quay lại lúc 21:41. Anh ta đến sau.', 'Duy was 8 km away at 21:05 and only returned at 21:41. He arrived afterwards.') },
+    { id: 'L_SLEEVE', minChapter: 4, question: t('Người đẩy xe đã mặc gì?', 'What was the person pushing the cart wearing?'), requires: ['E16', 'E14', 'UNIFORM'], result: t('Viền cổ tay trong ảnh, sợi chỉ xoắn đôi và phiếu sửa đồ cùng chỉ về một chiếc áo.', 'The cuff band in the still, the double-twist thread and the repair slip all point to one garment.') },
   ],
 
   chapters: [
@@ -515,7 +502,7 @@ export const case001: CaseData = {
     '1': [
       t('Hiện trường có hai thứ ghi lại thời gian. Một thứ ai cũng thấy, thứ kia cần con mắt của Observer.', 'The scene holds two things that recorded the time. One anyone can find; the other needs the Observer\'s eye.'),
       t('Đồng hồ bỏ túi và một thiết bị giấu dưới kệ nói cùng một điều.', 'The pocket watch and a device hidden under the shelf say the same thing.'),
-      t('Trên Bảng suy luận, ghép E02 (đồng hồ vỡ) với E05-A (ghi âm) và chọn nhận định về thời điểm.', 'On the Deduction Board, combine E02 (broken watch) with E05-A (recording) and choose the claim about timing.'),
+      t('Trên Bảng ghim, ở câu hỏi "Vụ việc xảy ra lúc nào?", ghim E02 (đồng hồ vỡ) và E05-A (ghi âm).', 'On the Pin board, under "When did it happen?", pin E02 (broken watch) and E05-A (recording).'),
     ],
     '2': [
       t('Bốn người có mặt đêm đó. Hãy nghe từng người.', 'Four people were here that night. Listen to each of them.'),
@@ -525,7 +512,7 @@ export const case001: CaseData = {
     '3': [
       t('Không có thi thể ở hiện trường. Vậy nó đã đi đâu, và bằng gì?', 'There is no body at the scene. So where did it go, and how?'),
       t('Dấu vết trên sàn, nhật ký xe đẩy và nhật ký thang tải mô tả cùng một chuyến đi. Chúng nằm ở hai hồ sơ khác nhau.', 'Marks on the floor, the cart log and the lift log describe one trip. They sit in two different files.'),
-      t('Ghép E06 + E07 + E15 để xác định tuyến. Rồi tìm vì sao một căn phòng ở B1 không ai mở: E11 + DOC08, hoặc lời khai Khải (T02) + DOC02.', 'Combine E06 + E07 + E15 to fix the route. Then show why a B1 room would never be opened: E11 + DOC08, or Khai\'s statement (T02) + DOC02.'),
+      t('Trên Bảng ghim, ghim E06 + E07 + E15 vào câu hỏi về tuyến đường. Rồi trả lời một trong hai: E11 + DOC08 (căn phòng không ai mở), hoặc T02 + DOC02 (người đẩy xe).', 'On the Pin board, pin E06 + E07 + E15 on the route question. Then answer one of two: E11 + DOC08 (the room nobody opens), or T02 + DOC02 (the cart pusher).'),
     ],
     '4': [
       t('B1 đã mở. Một cánh cửa có niêm phong không giống bình thường.', 'B1 is open. One sealed door does not look right.'),
@@ -535,7 +522,7 @@ export const case001: CaseData = {
     '5': [
       t('Đừng chỉ nhìn người có động cơ. Hãy xem ai có đủ cơ hội và hiểu rõ nơi này nhất.', 'Don\'t only look at who had a motive. Ask who had the opportunity and knew this place best.'),
       t('Ống tay áo trong ảnh 21:31, sợi chỉ trên xe đẩy và một phiếu sửa đồ nói về cùng một chiếc áo.', 'The sleeve at 21:31, the thread on the cart and a repair slip describe the same garment.'),
-      t('Ghép E16 + E14 + P2-03. Rồi đối chiếu ai ký ba hóa đơn, ai duyệt lịch tắt camera và ai giữ thẻ master.', 'Combine E16 + E14 + P2-03. Then compare who signed the three invoices, who approved the camera downtime and who holds the master card.'),
+      t('Ghim E16 + E14 + P2-03 vào câu hỏi "Người đẩy xe đã mặc gì?". Rồi đối chiếu ai ký ba hóa đơn, ai duyệt lịch tắt camera và ai giữ thẻ master.', 'Pin E16 + E14 + P2-03 on "What was the person pushing the cart wearing?". Then compare who signed the three invoices, who approved the camera downtime and who holds the master card.'),
     ],
   },
 
@@ -628,3 +615,47 @@ export const case001: CaseData = {
     'Le Thanh Mai embezzled 186 million VND from the B1 repair budget through a ghost supplier, with the money flowing to her brother\'s account. An Vy found out and planned to hand over the evidence on the morning of 18 October.\n\nAt 21:11 Mai went into the archive to persuade An Vy to stay quiet. At 21:17, when An Vy would not back down, Mai struck her with the brass paperweight. She opened the window and tore out the guestbook page to stage a break-in.\n\nAt 21:20 she took the linen cart and moved the body through the service corridor – where the camera was down for maintenance she herself had approved – and down to B1 by freight lift at 21:25. Khai saw the cart at 21:26 but could not tell who it was. The body was hidden in the old laundry room, which Mai had sealed so nobody would discover the lighting invoice was fake. At 21:29 she used her master card to hide the weapon in the tool store.\n\nUnloading took longer than planned: at 21:31 she pushed the cart back up after the camera had come back on. Lifting the body, she caught her cuff on the cart hinge. At 22:00 she wiped the cart herself – and signed for it.\n\nDuy came back at 21:42 for the financial reconciliation, saw the blood and fled. Ha had left at 21:09. None of them was the killer.',
   ),
 };
+
+// Card art and one-line summaries: cards stay short, the full text is one tap away.
+const META: Record<string, [string, L]> = {
+  DOC01: ['folder', t('Biên bản: An Vy mất tích, trình báo lúc 23:00.', 'Report: An Vy missing, reported at 23:00.')],
+  DOC02: ['clipboard', t('Ai trực đêm 17/10, ai giữ thẻ master.', 'Who was on night shift, who holds the master card.')],
+  CAMLOBBY: ['camera', t('Ai đi qua sảnh, vào lúc nào.', 'Who passed through the lobby, and when.')],
+  E15: ['lift', t('Hai chuyến thang tải: 21:25 và 21:30.', 'Two lift trips: 21:25 and 21:30.')],
+  DOC03: ['calendar', t('Camera hành lang phụ tắt 20:48–21:28, có lịch trước.', 'Service corridor camera down 20:48–21:28, scheduled.')],
+  E10: ['ledger', t('Ba khoản sửa chữa B1 đáng ngờ, do "M.T." ký.', 'Three suspicious B1 repairs, signed by "M.T.".')],
+  DOC04: ['diary', t('An Vy lo sợ, giấu máy ghi âm dưới kệ.', 'An Vy was afraid and hid a recorder under the shelf.')],
+  UNIFORM: ['needle', t('Blazer quản lý từng được khâu lại cổ tay trái.', 'The manager\'s blazer had its left cuff re-stitched.')],
+  E01: ['stain', t('Vết máu lớn, có dấu lau dở.', 'A large bloodstain, half wiped away.')],
+  E02: ['watch', t('Đồng hồ vỡ, dừng ở 21:17.', 'A broken watch, stopped at 21:17.')],
+  E03: ['desk', t('Chặn giấy chim én biến mất khỏi bàn.', 'The swallow paperweight is gone from the desk.')],
+  E04: ['window', t('Cửa sổ mở, nhưng không ai leo qua.', 'The window is open, but nobody climbed through.')],
+  E05A: ['recorder', t('23 giây cuối: "Chị đã ký cả ba lần."', 'The last 23 seconds: "You signed all three times."')],
+  E05B: ['recorder', t('Một người đàn ông vào phòng lúc 21:46.', 'A man entered the room at 21:46.')],
+  E06: ['wheels', t('Một vệt xe đẩy duy nhất, chạy về thang tải.', 'A single set of cart tracks, heading to the lift.')],
+  RECEPT: ['speech', t('Lễ tân nghe thấy hai cuộc cãi vã.', 'The receptionist heard two arguments.')],
+  E09: ['monitor', t('Camera tắt đúng lịch; Khải ngồi ở bàn điều khiển.', 'Camera down on schedule; Khai at his console.')],
+  DOC07: ['mop', t('Sàn hành lang phụ được đánh sáp lúc 20:40.', 'Service corridor floor waxed at 20:40.')],
+  BARRIER: ['car', t('Xe của Duy ra 20:37, quay lại 21:41.', 'Duy\'s car left at 20:37, came back at 21:41.')],
+  E18: ['keycard', t('Không khách nào mở cửa dịch vụ sau 21:00.', 'No guest opened the service door after 21:00.')],
+  PHONE: ['phone', t('Hà gọi về khách sạn lúc 22:40.', 'Ha called the hotel at 22:40.')],
+  E07: ['cart', t('Xe đẩy vắng mặt 21:20–21:35; có người ký đã lau xe.', 'The cart was gone 21:20–21:35; someone signed for cleaning it.')],
+  E16: ['still', t('Ảnh 21:31: xe rỗng, tay áo có viền cổ tay.', '21:31 still: an empty cart, a sleeve with a cuff band.')],
+  E11: ['invoice', t('Ba hóa đơn, cùng một người phê duyệt.', 'Three invoices, one approver.')],
+  E12: ['bank', t('186 triệu chuyển về một tài khoản cá nhân.', '186 million sent to a personal account.')],
+  DOC08: ['seal', t('Kho giặt cũ bị niêm phong từ 15/10.', 'The old laundry room, sealed since 15 Oct.')],
+  DOC09: ['hanger', t('Chỉ quản lý mặc áo có viền cổ tay.', 'Only the manager wears cuff bands.')],
+  DOC05: ['briefcase', t('Bản đối chiếu bị sửa, hóa đơn xăng lúc 21:05.', 'An altered reconciliation, a fuel receipt at 21:05.')],
+  DOC06: ['letter', t('Lá thư cũ, chuyến xe 21:14, cuộc hẹn 22:30.', 'An old letter, a 21:14 ride, a 22:30 meeting.')],
+  BODY: ['sheet', t('Thi thể được tìm thấy ở kho giặt cũ B1.', 'The body is found in the old B1 laundry room.')],
+  LIGHTS: ['tube', t('Đèn cũ từ 2023, chưa từng được thay.', 'Tubes from 2023, never replaced.')],
+  E13: ['paperweight', t('Hung khí, bọc trong khăn ăn văn phòng quản lý.', 'The weapon, wrapped in a manager\'s office napkin.')],
+  E17: ['keycard', t('Thẻ master mở kho dụng cụ lúc 21:29.', 'The master card opened the tool store at 21:29.')],
+  E14: ['thread', t('Sợi chỉ đỏ sẫm mắc ở bản lề xe đẩy.', 'A dark-red thread caught in the cart hinge.')],
+  E08: ['speech', t('Khải thấy xe đẩy lúc 21:26, không rõ mặt người đẩy.', 'Khai saw the cart at 21:26, but not the face.')],
+  BLAZER: ['blazer', t('Cổ tay trái vừa mất một đoạn chỉ.', 'The left cuff has just lost a piece of thread.')],
+};
+for (const e of case001.evidence) {
+  const m = META[e.id];
+  if (m) [e.art, e.summary] = m;
+}

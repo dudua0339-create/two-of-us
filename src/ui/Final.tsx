@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { case001 as C } from '../content/case001';
-import { evidenceById, other, visibleEvidence } from '../engine/selectors';
+import { evidenceById, isSolo, other, visibleEvidence } from '../engine/selectors';
 import type { Proposal } from '../engine/state';
 import { useT } from '../i18n';
 import type { Ctx } from './Room';
@@ -39,11 +39,11 @@ export function FinalTab({ ctx }: { ctx: Ctx }) {
   const label = (q: (typeof QUESTIONS)[number], id: string) => l(C.accusation[q].find((c) => c.id === id)?.label ?? { vi: '—', en: '—' });
   const p = state.proposal;
   if (p) {
-    const mineProposal = p.by === slot;
+    const mineProposal = p.by === slot && !isSolo(state);
     return (
       <div className="narrow">
         <section className="panel proposal">
-          <p className="eyebrow">{t('proposalBy', { who: mineProposal ? t('you') : t('partner') })}</p>
+          <p className="kicker">{isSolo(state) ? t('reviewConclusion') : t('proposalBy', { who: mineProposal ? t('you') : t('partner') })}</p>
           <dl className="answers">
             {QUESTIONS.map((q) => (
               <div key={q}>
@@ -114,7 +114,7 @@ export function FinalTab({ ctx }: { ctx: Ctx }) {
           </label>
         ))}
         <button className="btn primary block" disabled={!complete} onClick={() => dispatch({ type: 'propose', proposal: { answers, pillars } })}>
-          {t('propose')}
+          {t(isSolo(state) ? 'reviewBefore' : 'propose')}
         </button>
       </section>
     </div>

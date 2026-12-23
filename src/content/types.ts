@@ -14,6 +14,10 @@ export interface Evidence {
   kind: L;
   holder: Holder;
   text: L;
+  /** One-line gist shown on the card before the full text. */
+  summary?: L;
+  /** Illustration id (see ui/art.tsx). */
+  art?: string;
   /** Not available on these difficulties. */
   hiddenOn?: Difficulty[];
 }
@@ -62,14 +66,11 @@ export interface Suspect {
   questions: Question[];
 }
 
-export interface Claim {
-  id: string;
-  text: L;
-}
-
+/** A question on the pin board, answered by pinning every required piece of evidence. */
 export interface DeductionLink {
   id: string;
-  claim: string;
+  question: L;
+  minChapter: number;
   requires: string[];
   result: L;
 }
@@ -104,7 +105,6 @@ export interface CaseData {
   locations: Location[];
   hotspots: Hotspot[];
   suspects: Suspect[];
-  claims: Claim[];
   links: DeductionLink[];
   chapters: Chapter[];
   hints: Record<string, [L, L, L]>;

@@ -27,9 +27,13 @@ export interface EndingState {
 }
 
 /** The whole shared room state. Lives in the sync backend; the reducer is the only writer. */
+export type Mode = 'duo' | 'solo';
+
 export interface GameState {
   v: 1;
   caseId: string;
+  /** duo: two devices, each sees one file. solo: one player holds both files. */
+  mode: Mode;
   difficulty: Difficulty;
   createdAt: number;
   startedAt: number;
@@ -42,8 +46,12 @@ export interface GameState {
   examined: Record<string, Stamp>;
   asked: Record<string, Stamp>;
   links: Record<string, Stamp>;
+  /** Evidence correctly pinned under each board question, before the question is fully answered. */
+  pins: Record<string, Record<string, Stamp>>;
+  /** Wrong pins per board question; after two, the board dims unrelated cards. */
+  misses: Record<string, number>;
   hints: Record<string, { by: Slot; at: number; chapter: number; level: number }>;
-  lastAttempt?: { by: Slot; at: number; ok: boolean; linkId?: string };
+  lastAttempt?: { by: Slot; at: number; ok: boolean; linkId: string; evidence: string; solved?: boolean };
   notes: string;
   log: Record<string, LogEntry>;
   proposal?: Proposal;
@@ -52,10 +60,11 @@ export interface GameState {
   endedAt?: number;
 }
 
-export function newGame(caseId: string, difficulty: Difficulty, now: number): GameState {
+export function newGame(caseId: string, difficulty: Difficulty, now: number, mode: Mode = 'duo'): GameState {
   return {
     v: 1,
     caseId,
+    mode,
     difficulty,
     createdAt: now,
     startedAt: 0,
@@ -68,6 +77,8 @@ export function newGame(caseId: string, difficulty: Difficulty, now: number): Ga
     examined: {},
     asked: {},
     links: {},
+    pins: {},
+    misses: {},
     hints: {},
     notes: '',
     log: {},
@@ -90,6 +101,9 @@ export function normalize(raw: unknown): GameState | null {
     examined: s.examined ?? {},
     asked: s.asked ?? {},
     links: s.links ?? {},
+    pins: s.pins ?? {},
+    misses: s.misses ?? {},
+    mode: s.mode ?? 'duo',
     hints: s.hints ?? {},
     log: s.log ?? {},
     notes: s.notes ?? '',

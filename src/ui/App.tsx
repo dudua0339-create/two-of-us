@@ -1,20 +1,40 @@
 import { useContext, useEffect, useState } from 'react';
 import { case001 } from '../content/case001';
 import type { Difficulty, Lang } from '../content/types';
-import { newGame } from '../engine/state';
+import { newGame, type Mode } from '../engine/state';
 import { LangContext, useT } from '../i18n';
 import { cleanCode, getBackend, newRoomCode } from '../sync';
+import { localBackend } from '../sync/local';
+import { Art } from './art';
 import { Room } from './Room';
 import { load, save } from './storage';
 
-function readRoomParam(): string | null {
-  const code = new URLSearchParams(location.search).get('room');
-  return code ? cleanCode(code) : null;
+interface RoomRef {
+  code: string;
+  solo: boolean;
+}
+
+function readRoomParam(): RoomRef | null {
+  const p = new URLSearchParams(location.search);
+  const code = p.get('room');
+  return code ? { code: cleanCode(code), solo: p.has('solo') } : null;
+}
+
+function readLast(): RoomRef | null {
+  const raw = load('tou:last');
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw);
+    if (v && typeof v.code === 'string') return { code: cleanCode(v.code), solo: Boolean(v.solo) };
+  } catch {
+    /* older format: a bare code */
+  }
+  return { code: cleanCode(raw), solo: false };
 }
 
 export function App() {
   const [lang, setLangState] = useState<Lang>(() => (load('tou:lang') === 'en' ? 'en' : 'vi'));
-  const [room, setRoom] = useState<string | null>(readRoomParam);
+  const [room, setRoom] = useState<RoomRef | null>(readRoomParam);
 
   const setLang = (l: Lang) => {
     setLangState(l);
@@ -24,13 +44,17 @@ export function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  const enter = (code: string | null) => {
+  const enter = (ref: RoomRef | null) => {
     const url = new URL(location.href);
-    if (code) url.searchParams.set('room', code);
-    else url.searchParams.delete('room');
+    url.searchParams.delete('room');
+    url.searchParams.delete('solo');
+    if (ref) {
+      url.searchParams.set('room', ref.code);
+      if (ref.solo) url.searchParams.set('solo', '1');
+      save('tou:last', JSON.stringify(ref));
+    }
     history.pushState(null, '', url);
-    if (code) save('tou:last', code);
-    setRoom(code);
+    setRoom(ref);
   };
   useEffect(() => {
     const onPop = () => setRoom(readRoomParam());
@@ -40,7 +64,7 @@ export function App() {
 
   return (
     <LangContext.Provider value={{ lang, setLang }}>
-      {room ? <Room key={room} code={room} onLeave={() => enter(null)} /> : <Home onEnter={enter} />}
+      {room ? <Room key={room.code} code={room.code} solo={room.solo} onLeave={() => enter(null)} /> : <Home onEnter={enter} />}
     </LangContext.Provider>
   );
 }
@@ -55,14 +79,15 @@ export function LangToggle() {
   );
 }
 
-function Home({ onEnter }: { onEnter: (code: string) => void }) {
+function Home({ onEnter }: { onEnter: (ref: RoomRef) => void }) {
   const { t, l } = useT();
+  const [mode, setMode] = useState<Mode>('duo');
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [demo, setDemo] = useState(false);
-  const last = load('tou:last');
+  const last = readLast();
 
   useEffect(() => {
     getBackend()
@@ -74,10 +99,11 @@ function Home({ onEnter }: { onEnter: (code: string) => void }) {
     setBusy(true);
     setError('');
     try {
-      const backend = await getBackend();
+      // Solo games never need the server: they live on this device.
+      const backend = mode === 'solo' ? localBackend : await getBackend();
       for (let i = 0; i < 5; i++) {
         const c = newRoomCode();
-        if (await backend.createRoom(c, newGame(case001.id, difficulty, Date.now()))) return onEnter(c);
+        if (await backend.createRoom(c, newGame(case001.id, difficulty, Date.now(), mode))) return onEnter({ code: c, solo: mode === 'solo' });
       }
       setError(t('connectError'));
     } catch {
@@ -94,7 +120,7 @@ function Home({ onEnter }: { onEnter: (code: string) => void }) {
     setError('');
     try {
       const backend = await getBackend();
-      if (await backend.roomExists(c)) onEnter(c);
+      if (await backend.roomExists(c)) onEnter({ code: c, solo: false });
       else setError(t('roomNotFound'));
     } catch {
       setError(t('connectError'));
@@ -106,38 +132,47 @@ function Home({ onEnter }: { onEnter: (code: string) => void }) {
   return (
     <div className="home">
       <header className="home-top">
-        <span className="brand-mark" aria-hidden>◉</span>
+        <span className="wordmark">{t('appName')}</span>
         <LangToggle />
       </header>
       <main className="home-main">
-        <p className="eyebrow">{t('appSub')}</p>
-        <h1 className="display">{t('appName')}</h1>
-        <p className="lead">{t('lead')}</p>
-
         <section className="case-card">
-          <div className="case-stamp">001</div>
-          <p className="eyebrow">{l(case001.subtitle)}</p>
-          <h2>{l(case001.title)}</h2>
-          <p className="muted">{l(case001.tagline)}</p>
-          <p className="meta">{t('minutes')}</p>
+          <div className="case-cover">
+            <Art id="hotel" className="cover-art" label={l(case001.title)} />
+            <span className="case-stamp">001</span>
+          </div>
+          <div className="case-info">
+            <p className="kicker">{l(case001.subtitle)}</p>
+            <h1 className="display">{l(case001.title)}</h1>
+            <p className="tagline">{l(case001.tagline)}</p>
 
-          <div className="field">
-            <span className="label">{t('difficulty')}</span>
-            <div className="segmented" role="radiogroup" aria-label={t('difficulty')}>
-              {(['medium', 'hard'] as Difficulty[]).map((d) => (
-                <button key={d} role="radio" aria-checked={difficulty === d} className={difficulty === d ? 'on' : ''} onClick={() => setDifficulty(d)}>
-                  {t(d)}
+            <div className="mode-pick" role="radiogroup" aria-label={t('howToPlay')}>
+              {(['duo', 'solo'] as Mode[]).map((m) => (
+                <button key={m} role="radio" aria-checked={mode === m} className={`mode ${mode === m ? 'on' : ''}`} onClick={() => setMode(m)}>
+                  <strong>{t(m === 'duo' ? 'modeDuo' : 'modeSolo')}</strong>
+                  <span className="small muted">{t(m === 'duo' ? 'modeDuoHint' : 'modeSoloHint')}</span>
                 </button>
               ))}
             </div>
+
+            <div className="field">
+              <span className="label">{t('difficulty')}</span>
+              <div className="segmented" role="radiogroup" aria-label={t('difficulty')}>
+                {(['medium', 'hard'] as Difficulty[]).map((d) => (
+                  <button key={d} role="radio" aria-checked={difficulty === d} className={difficulty === d ? 'on' : ''} onClick={() => setDifficulty(d)}>
+                    {t(d)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button className="btn primary block" disabled={busy} onClick={create}>
+              {busy ? t('connecting') : t(mode === 'solo' ? 'startSolo' : 'createRoom')}
+            </button>
           </div>
-          <button className="btn primary block" disabled={busy} onClick={create}>
-            {busy ? t('connecting') : t('createRoom')}
-          </button>
         </section>
 
         <section className="join-card">
-          <label className="label" htmlFor="code">{t('roomCode')}</label>
+          <label className="label" htmlFor="code">{t('joinTitle')}</label>
           <form
             className="join-row"
             onSubmit={(e) => {
@@ -158,7 +193,7 @@ function Home({ onEnter }: { onEnter: (code: string) => void }) {
           </form>
           {last && (
             <button className="btn ghost block" onClick={() => onEnter(last)}>
-              {t('resume')} · <span className="mono">{last}</span>
+              {t(last.solo ? 'resumeSolo' : 'resume')} <span className="num">{last.code}</span>
             </button>
           )}
         </section>

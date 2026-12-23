@@ -7,6 +7,7 @@ import {
   hintsLeft,
   hotspotStatus,
   isAvailable,
+  isSolo,
   nextHintLevel,
   other,
   questionStatus,
@@ -26,7 +27,7 @@ export type Action =
   | { type: 'examine'; slot: Slot; hotspot: string; now: number }
   | { type: 'send'; slot: Slot; evidence: string; now: number }
   | { type: 'ask'; slot: Slot; question: string; now: number }
-  | { type: 'link'; slot: Slot; claim: string; evidence: string[]; now: number }
+  | { type: 'pin'; slot: Slot; link: string; evidence: string; now: number }
   | { type: 'hint'; slot: Slot; now: number }
   | { type: 'notes'; slot: Slot; text: string; now: number }
   | { type: 'tick'; now: number }
@@ -98,6 +99,11 @@ export function reduce(c: CaseData, s: GameState, a: Action): GameState {
   switch (a.type) {
     case 'join': {
       for (const slot of ['p1', 'p2'] as Slot[]) if (s.players[slot]?.cid === a.cid) return s;
+      if (isSolo(s)) {
+        if (s.players.p1) return s;
+        const me = { cid: a.cid, joinedAt: a.now };
+        return log({ ...s, players: { p1: me, p2: me } }, { at: a.now, by: 'p1', kind: 'join' });
+      }
       const free = (['p1', 'p2'] as Slot[]).find((slot) => !s.players[slot]);
       if (!free) return s;
       return log(
@@ -108,7 +114,8 @@ export function reduce(c: CaseData, s: GameState, a: Action): GameState {
 
     case 'ready': {
       if (s.chapter !== 0 && s.chapter !== 5) return s;
-      return advance(c, { ...s, ready: { ...s.ready, [a.slot]: a.value } }, a.now);
+      const ready = isSolo(s) ? { p1: a.value, p2: a.value } : { ...s.ready, [a.slot]: a.value };
+      return advance(c, { ...s, ready }, a.now);
     }
 
     case 'examine': {
@@ -146,21 +153,26 @@ export function reduce(c: CaseData, s: GameState, a: Action): GameState {
       return advance(c, next, a.now);
     }
 
-    case 'link': {
-      const vis = visibleEvidence(c, s, a.slot);
-      const picked = [...new Set(a.evidence)];
-      const allVisible = picked.every((id) => vis.includes(id));
-      const link = c.links.find(
-        (l) =>
-          l.claim === a.claim &&
-          l.requires.every((id) => picked.includes(id)) &&
-          picked.length <= l.requires.length + 1,
-      );
-      const ok = Boolean(link && allVisible);
-      let next: GameState = { ...s, lastAttempt: { by: a.slot, at: a.now, ok, linkId: ok ? link!.id : undefined } };
-      if (ok && !s.links[link!.id]) {
-        next = { ...next, links: { ...next.links, [link!.id]: { by: a.slot, at: a.now } } };
-        next = log(next, { at: a.now, by: a.slot, kind: 'link', ref: link!.id });
+    case 'pin': {
+      const link = c.links.find((l) => l.id === a.link);
+      if (!link || s.links[link.id] || s.chapter < link.minChapter) return s;
+      if (!visibleEvidence(c, s, a.slot).includes(a.evidence)) return s;
+      const pinned = s.pins[link.id] ?? {};
+      if (pinned[a.evidence]) return s;
+      const attempt = { by: a.slot, at: a.now, linkId: link.id, evidence: a.evidence };
+      if (!link.requires.includes(a.evidence)) {
+        return {
+          ...s,
+          misses: { ...s.misses, [link.id]: (s.misses[link.id] ?? 0) + 1 },
+          lastAttempt: { ...attempt, ok: false },
+        };
+      }
+      const nextPins = { ...pinned, [a.evidence]: { by: a.slot, at: a.now } };
+      const solved = link.requires.every((id) => nextPins[id]);
+      let next: GameState = { ...s, pins: { ...s.pins, [link.id]: nextPins }, lastAttempt: { ...attempt, ok: true, solved } };
+      if (solved) {
+        next = { ...next, links: { ...next.links, [link.id]: { by: a.slot, at: a.now } } };
+        next = log(next, { at: a.now, by: a.slot, kind: 'link', ref: link.id });
       }
       return advance(c, next, a.now);
     }
@@ -198,7 +210,7 @@ export function reduce(c: CaseData, s: GameState, a: Action): GameState {
 
     case 'confirm': {
       // Both investigators must agree: only the partner of the proposer can confirm.
-      if (!s.proposal || s.proposal.by !== other(a.slot)) return s;
+      if (!s.proposal || (!isSolo(s) && s.proposal.by !== other(a.slot))) return s;
       const result = evaluate(c, s, s.proposal);
       return log(
         { ...s, ending: { ...result, at: a.now }, endedAt: a.now },

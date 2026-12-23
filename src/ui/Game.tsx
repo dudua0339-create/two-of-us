@@ -7,6 +7,7 @@ import {
   hintGoal,
   hintsLeft,
   hotspotStatus,
+  isSolo,
   nextHintLevel,
   other,
   questionStatus,
@@ -15,20 +16,22 @@ import {
   visibleHotspots,
 } from '../engine/selectors';
 import type { LogEntry } from '../engine/state';
-import { useT } from '../i18n';
-import { EvidenceCard } from './EvidenceCard';
+import { useT, type UIKey } from '../i18n';
+import { Art, Portrait } from './art';
+import { BoardTab } from './Board';
+import { EvidenceCard, holderInfo } from './EvidenceCard';
 import { FinalTab } from './Final';
 import { TopBar, type Ctx } from './Room';
 import { load, save } from './storage';
 
 type Tab = 'file' | 'scene' | 'evidence' | 'interrogate' | 'board' | 'final';
-const TABS: { id: Tab; key: Parameters<ReturnType<typeof useT>['t']>[0]; icon: string }[] = [
-  { id: 'file', key: 'tabFile', icon: '◧' },
-  { id: 'scene', key: 'tabScene', icon: '⌖' },
-  { id: 'evidence', key: 'tabEvidence', icon: '▤' },
-  { id: 'interrogate', key: 'tabInterrogate', icon: '❝' },
-  { id: 'board', key: 'tabBoard', icon: '⧉' },
-  { id: 'final', key: 'tabFinal', icon: '⚖' },
+const TABS: { id: Tab; key: UIKey; icon: string }[] = [
+  { id: 'file', key: 'tabFile', icon: 'folder' },
+  { id: 'scene', key: 'tabScene', icon: 'archive' },
+  { id: 'evidence', key: 'tabEvidence', icon: 'still' },
+  { id: 'interrogate', key: 'tabInterrogate', icon: 'speech' },
+  { id: 'board', key: 'tabBoard', icon: 'thread' },
+  { id: 'final', key: 'tabFinal', icon: 'stamp' },
 ];
 
 export function Game({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
@@ -41,9 +44,15 @@ export function Game({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
     window.scrollTo({ top: 0 });
   };
 
-  // Evidence the player has not opened the archive since receiving.
+  // Evidence the player has not looked at since receiving it.
   const seenKey = `tou:seen:${code}:${slot}`;
-  const [seen, setSeen] = useState<string[]>(() => JSON.parse(load(seenKey) ?? '[]'));
+  const [seen, setSeen] = useState<string[]>(() => {
+    try {
+      return JSON.parse(load(seenKey) ?? '[]');
+    } catch {
+      return [];
+    }
+  });
   const visible = visibleEvidence(C, state, slot);
   const unseen = visible.filter((id) => !seen.includes(id));
   useEffect(() => {
@@ -58,10 +67,10 @@ export function Game({ ctx, onLeave }: { ctx: Ctx; onLeave: () => void }) {
   return (
     <div className="screen game">
       <TopBar ctx={ctx} onLeave={onLeave} />
-      <nav className="tabs" aria-label="Sections">
+      <nav className="tabs" aria-label={t('sections')}>
         {TABS.map((x) => (
           <button key={x.id} className={tab === x.id ? 'on' : ''} aria-current={tab === x.id ? 'page' : undefined} onClick={() => choose(x.id)}>
-            <span className="tab-icon" aria-hidden>{x.icon}</span>
+            <Art id={x.icon} className="tab-icon" />
             <span className="tab-label">{t(x.key)}</span>
             {x.id === 'evidence' && unseen.length > 0 && <span className="dot">{unseen.length}</span>}
             {x.id === 'final' && state.chapter >= 5 && <span className="dot accent">!</span>}
@@ -93,29 +102,38 @@ function FileTab({ ctx }: { ctx: Ctx }) {
     return () => clearInterval(id);
   }, []);
   const showNudge = state.chapter === 3 && now - state.chapterAt > CH3_NUDGE_MINUTES * 60_000;
-  const goal = hintGoal(state.chapter);
   const used = Object.values(state.hints).sort((a, b) => a.at - b.at);
   const level = nextHintLevel(state);
   const left = hintsLeft(state);
   const [briefOpen, setBriefOpen] = useState(false);
+  const solo = isSolo(state);
 
   return (
     <div className="narrow">
-      <p className="eyebrow">{l(chapter.title)}</p>
-      <div className="chapter-track" aria-hidden>
-        {C.chapters.map((c) => <span key={c.id} className={c.id < state.chapter ? 'done' : c.id === state.chapter ? 'now' : ''} />)}
+      <div className="chapter-head">
+        <Art id="hotel" className="chapter-art" />
+        <div>
+          <p className="kicker">{l(chapter.title)}</p>
+          <div className="chapter-track" aria-label={t('progress', { n: state.chapter, total: 6 })}>
+            {C.chapters.map((c) => <span key={c.id} className={c.id < state.chapter ? 'done' : c.id === state.chapter ? 'now' : ''} />)}
+          </div>
+        </div>
       </div>
+
       <section className="objective">
-        <p className="label">{t('objective')}</p>
         <p className="objective-text">{l(chapter.objective)}</p>
         {state.chapter === 2 && <p className="muted small">{t('questioned', { n: suspectsQuestioned(C, state) })}</p>}
-        {showNudge && <p className="nudge">{t('nudge')}</p>}
+        {showNudge && !solo && <p className="nudge">{t('nudge')}</p>}
       </section>
 
-      <section className={`role-card ${slot} compact`}>
-        <p className="eyebrow">{t('youAre')}</p>
-        <h3>{l(C.roles[slot].name)}</h3>
-        <p className="small">{l(C.roles[slot].brief)}</p>
+      <section className={`role-strip ${solo ? 'solo' : slot}`}>
+        {solo ? (
+          <p>{t('soloRole')}</p>
+        ) : (
+          <p>
+            <strong>{l(C.roles[slot].name)}</strong> · {t(slot === 'p1' ? 'roleShortP1' : 'roleShortP2')}
+          </p>
+        )}
       </section>
 
       <section className="panel">
@@ -139,17 +157,16 @@ function FileTab({ ctx }: { ctx: Ctx }) {
               if (confirm(t('hintConfirm'))) dispatch({ type: 'hint' });
             }}
           >
-            {t('useHint')} · {hintLevel(level)}
+            {t('useHint')}: {hintLevel(level)}
           </button>
         ) : (
           <p className="muted small">{left > 0 ? t('noHints') : ''}</p>
         )}
-        <span hidden>{goal}</span>
       </section>
 
       <section className="panel">
         <button className="panel-head as-button" aria-expanded={briefOpen} onClick={() => setBriefOpen(!briefOpen)}>
-          <h3>{l(C.chapters[0].title)}</h3>
+          <h3>{t('rereadBriefing')}</h3>
           <span aria-hidden>{briefOpen ? '−' : '+'}</span>
         </button>
         {briefOpen && <div className="prose">{l(C.briefing).split('\n\n').map((p, i) => <p key={i}>{p}</p>)}</div>}
@@ -160,8 +177,8 @@ function FileTab({ ctx }: { ctx: Ctx }) {
   );
 }
 
-function describe(e: LogEntry, slot: Slot, t: ReturnType<typeof useT>['t'], l: ReturnType<typeof useT>['l']) {
-  const who = e.by === 'system' ? '' : e.by === slot ? t('you') : t('partner');
+function describe(e: LogEntry, slot: Slot, solo: boolean, t: ReturnType<typeof useT>['t'], l: ReturnType<typeof useT>['l']) {
+  const who = e.by === 'system' ? '' : solo || e.by === slot ? t('you') : t('partner');
   const ref = e.ref ?? '';
   switch (e.kind) {
     case 'chapter':
@@ -176,8 +193,10 @@ function describe(e: LogEntry, slot: Slot, t: ReturnType<typeof useT>['t'], l: R
       const s = C.suspects.find((x) => x.questions.some((q) => q.id === ref));
       return `${who} ${t('log_ask')} ${s?.name ?? ''}`;
     }
-    case 'link':
-      return `${who} ${t('log_link')}`;
+    case 'link': {
+      const q = C.links.find((x) => x.id === ref);
+      return `${who} ${t('log_link')}${q ? `: “${l(q.question)}”` : ''}`;
+    }
     default:
       return `${who} ${t(`log_${e.kind}` as 'log_join')}`;
   }
@@ -185,18 +204,24 @@ function describe(e: LogEntry, slot: Slot, t: ReturnType<typeof useT>['t'], l: R
 
 function ActivityLog({ ctx }: { ctx: Ctx }) {
   const { t, l } = useT();
+  const [open, setOpen] = useState(false);
   const entries = Object.values(ctx.state.log).sort((a, b) => b.at - a.at).slice(0, 20);
   return (
     <section className="panel">
-      <h3>{t('activity')}</h3>
-      <ul className="log">
-        {entries.map((e, i) => (
-          <li key={i} className={e.by === 'system' ? 'system' : e.by === ctx.slot ? 'me' : 'partner'}>
-            <time className="mono">{new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</time>
-            <span>{describe(e, ctx.slot, t, l)}</span>
-          </li>
-        ))}
-      </ul>
+      <button className="panel-head as-button" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <h3>{t('activity')}</h3>
+        <span aria-hidden>{open ? '−' : '+'}</span>
+      </button>
+      {open && (
+        <ul className="log">
+          {entries.map((e, i) => (
+            <li key={i} className={e.by === 'system' ? 'system' : e.by === ctx.slot ? 'me' : 'partner'}>
+              <time className="num">{new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}</time>
+              <span>{describe(e, ctx.slot, isSolo(ctx.state), t, l)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -205,25 +230,38 @@ function ActivityLog({ ctx }: { ctx: Ctx }) {
 
 function SceneTab({ ctx }: { ctx: Ctx }) {
   const { t, l } = useT();
-  const { state } = ctx;
+  const { state, slot } = ctx;
   const [loc, setLoc] = useState<string>(() => C.locations.find((x) => x.minChapter <= state.chapter)!.id);
   const location = C.locations.find((x) => x.id === loc)!;
+  const spots = visibleHotspots(C, state, loc);
+  const todo = (id: string) => visibleHotspots(C, state, id).filter((h) => hotspotStatus(C, state, slot, h) === 'open').length;
+
   return (
     <div className="narrow">
-      <div className="location-grid">
+      <div className="places" role="tablist" aria-label={t('tabScene')}>
         {C.locations.map((x) => {
           const locked = state.chapter < x.minChapter;
+          const n = locked ? 0 : todo(x.id);
           return (
-            <button key={x.id} className={`location ${x.id === loc ? 'on' : ''}`} disabled={locked} onClick={() => setLoc(x.id)}>
-              <strong>{l(x.name)}</strong>
-              <span className="small muted">{locked ? t('unlocksIn', { n: x.minChapter }) : l(x.desc)}</span>
+            <button key={x.id} role="tab" aria-selected={x.id === loc} className={`place ${x.id === loc ? 'on' : ''}`} disabled={locked} onClick={() => setLoc(x.id)}>
+              <Art id={x.id} />
+              <span className="place-name">{l(x.name)}</span>
+              {locked ? <span className="small muted">{t('unlocksIn', { n: x.minChapter })}</span> : n > 0 && <span className="dot">{n}</span>}
             </button>
           );
         })}
       </div>
-      <h2 className="section-title">{l(location.name)}</h2>
-      <div className="stack">
-        {visibleHotspots(C, state, loc).map((h) => <HotspotRow key={h.id} ctx={ctx} h={h} />)}
+
+      <section className="scene">
+        <Art id={location.id} className="scene-art" label={l(location.name)} />
+        <div className="scene-caption">
+          <h2>{l(location.name)}</h2>
+          <p className="muted small">{l(location.desc)}</p>
+        </div>
+      </section>
+
+      <div className="spots">
+        {spots.map((h) => <HotspotRow key={h.id} ctx={ctx} h={h} />)}
       </div>
     </div>
   );
@@ -236,12 +274,12 @@ function HotspotRow({ ctx, h }: { ctx: Ctx; h: Hotspot }) {
   const mine = visibleEvidence(C, state, slot);
   const revealed = (h.reveals ?? []).filter((id) => mine.includes(id));
   const partnerRole = l(C.roles[other(slot)].name);
-  const examinedByMe = state.examined[h.id]?.by === slot;
-  const canSeeResult = status === 'done' && (!h.examiner || h.examiner === slot);
+  const canSeeResult = status === 'done' && (!h.examiner || h.examiner === slot || isSolo(state));
 
   return (
-    <article className={`hotspot ${status}`}>
-      <div className="hotspot-head">
+    <article className={`spot ${status}`}>
+      <div className="spot-head">
+        <span className={`pin-dot ${status === 'done' ? 'done' : ''}`} aria-hidden />
         <strong>{l(h.label)}</strong>
         {status === 'open' && (
           <button className="btn small primary" onClick={() => dispatch({ type: 'examine', hotspot: h.id })}>
@@ -249,19 +287,25 @@ function HotspotRow({ ctx, h }: { ctx: Ctx; h: Hotspot }) {
           </button>
         )}
         {status === 'partner' && <span className="tag partner">{t('needsPartner', { role: partnerRole })}</span>}
-        {status === 'done' && <span className="tag">{examinedByMe || !h.examiner ? t('examined') : t('partnerExamined')}</span>}
+        {status === 'done' && !canSeeResult && <span className="tag">{t('partnerExamined')}</span>}
       </div>
       {canSeeResult && (
-        <div className="hotspot-result">
+        <div className="spot-result">
           <p>{l(h.text)}</p>
           {revealed.length > 0 && (
-            <p className="found">
-              {t('foundEvidence')}:{' '}
+            <div className="found-row">
               {revealed.map((id) => {
                 const e = evidenceById(C, id)!;
-                return <span key={id} className="chip">{e.code} · {l(e.title)}</span>;
+                return (
+                  <span key={id} className="found-chip">
+                    <Art id={e.art} />
+                    <span>
+                      <span className="num small">{e.code}</span> {l(e.title)}
+                    </span>
+                  </span>
+                );
               })}
-            </p>
+            </div>
           )}
         </div>
       )}
@@ -274,25 +318,27 @@ function HotspotRow({ ctx, h }: { ctx: Ctx; h: Hotspot }) {
 function EvidenceTab({ ctx, unseen }: { ctx: Ctx; unseen: string[] }) {
   const { t } = useT();
   const { state, slot } = ctx;
-  const [filter, setFilter] = useState<'all' | 'mine' | 'partner' | 'shared'>('all');
+  const solo = isSolo(state);
+  type F = 'all' | 'mine' | 'partner' | 'shared';
+  const [filter, setFilter] = useState<F>('all');
   const ids = visibleEvidence(C, state, slot).filter((id) => {
-    const h = evidenceById(C, id)!.holder;
-    if (filter === 'mine') return h === slot;
-    if (filter === 'partner') return h === other(slot);
-    if (filter === 'shared') return h === 'shared';
-    return true;
+    const cls = holderInfo(ctx, id).cls;
+    return filter === 'all' || cls === filter;
   });
+  const labels: Record<F, UIKey> = solo
+    ? { all: 'filterAll', mine: 'fileAnalyst', partner: 'fileObserver', shared: 'filterShared' }
+    : { all: 'filterAll', mine: 'filterMine', partner: 'filterPartner', shared: 'filterShared' };
   return (
     <div className="narrow">
       <div className="segmented wide" role="tablist">
         {(['all', 'mine', 'partner', 'shared'] as const).map((f) => (
           <button key={f} role="tab" aria-selected={filter === f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>
-            {t(f === 'all' ? 'filterAll' : f === 'mine' ? 'filterMine' : f === 'partner' ? 'filterPartner' : 'filterShared')}
+            {t(labels[f])}
           </button>
         ))}
       </div>
-      <div className="stack">
-        {ids.length === 0 && <p className="muted">{t('noEvidence')}</p>}
+      {ids.length === 0 && <p className="muted">{t('noEvidence')}</p>}
+      <div className="polaroid-grid">
         {[...ids].reverse().map((id) => <EvidenceCard key={id} ctx={ctx} id={id} isNew={unseen.includes(id)} />)}
       </div>
     </div>
@@ -307,162 +353,63 @@ function InterrogateTab({ ctx }: { ctx: Ctx }) {
   const [sid, setSid] = useState(C.suspects[0].id);
   const suspect = C.suspects.find((x) => x.id === sid)!;
   if (state.chapter < 2) return <div className="narrow"><p className="muted">{t('unlocksIn', { n: 2 })}</p></div>;
+  const solo = isSolo(state);
 
   return (
     <div className="narrow">
-      <p className="muted small">{t('interrogationIntro')}</p>
-      <div className="suspect-row">
+      <div className="lineup" role="tablist" aria-label={t('tabInterrogate')}>
         {C.suspects.map((s) => {
           const n = s.questions.filter((q) => state.asked[q.id]).length;
+          const ready = s.questions.filter((q) => questionStatus(C, state, slot, q) === 'open').length;
           return (
-            <button key={s.id} className={`suspect ${s.id === sid ? 'on' : ''}`} onClick={() => setSid(s.id)}>
-              <span className="avatar" aria-hidden>{s.name.split(' ').pop()![0]}</span>
-              <span className="suspect-name">{s.name}</span>
-              <span className="small muted">{l(s.role)}</span>
-              <span className="small mono">{n}/{s.questions.length}</span>
+            <button key={s.id} role="tab" aria-selected={s.id === sid} className={`suspect ${s.id === sid ? 'on' : ''}`} onClick={() => setSid(s.id)}>
+              <Portrait id={s.id} />
+              <span className="suspect-name">{s.name.split(' ').pop()}</span>
+              <span className="num small muted">{n}/{s.questions.length}</span>
+              {ready > 0 && <span className="dot">{ready}</span>}
             </button>
           );
         })}
       </div>
-      <section className="panel">
-        <h2>{suspect.name}, {suspect.age}</h2>
-        <p className="muted">{l(suspect.bio)}</p>
+
+      <section className="dossier">
+        <Portrait id={suspect.id} className="dossier-portrait" />
+        <div>
+          <h2>{suspect.name}</h2>
+          <p className="small muted">{suspect.age} · {l(suspect.role)}</p>
+          <p className="small">{l(suspect.bio)}</p>
+        </div>
       </section>
-      <div className="stack">
+
+      <div className="chat">
         {suspect.questions.map((q) => {
           const st = questionStatus(C, state, slot, q);
           const asked = state.asked[q.id];
+          if (st === 'locked' && !asked) return null;
           return (
-            <article key={q.id} className={`question ${st}`}>
-              <div className="question-head">
-                <span className="tag">{t('level')} {q.level}</span>
-                <span className="q">{l(q.q)}</span>
+            <div key={q.id} className={`exchange ${st}`}>
+              <div className="bubble ask">
+                <span className="tag">{t('level')} {q.level}</span> {l(q.q)}
               </div>
               {asked ? (
-                <div className="answer">
-                  <p>{l(q.a)}</p>
-                  <p className="muted small">{t('askedBy', { who: asked.by === slot ? t('you') : t('partner') })}</p>
+                <div className="bubble answer">
+                  <Portrait id={suspect.id} className="bubble-face" />
+                  <div>
+                    <p>{l(q.a)}</p>
+                    {!solo && <p className="muted small">{t('askedBy', { who: asked.by === slot ? t('you') : t('partner') })}</p>}
+                  </div>
                 </div>
               ) : st === 'open' ? (
-                <button className="btn small primary" onClick={() => dispatch({ type: 'ask', question: q.id })}>{t('ask')}</button>
+                <button className="btn small primary ask-btn" onClick={() => dispatch({ type: 'ask', question: q.id })}>{t('ask')}</button>
               ) : (
-                <span className="muted small">{st === 'needs-evidence' ? t('needsEvidence') : t('questionLocked')}</span>
+                <p className="muted small ask-btn">{t('needsEvidence')}</p>
               )}
-            </article>
+            </div>
           );
         })}
+        <p className="muted small">{t('interrogationIntro')}</p>
       </div>
     </div>
-  );
-}
-
-// ---------------------------------------------------------------- Deduction board
-
-function BoardTab({ ctx }: { ctx: Ctx }) {
-  const { t, l } = useT();
-  const { state, slot, dispatch } = ctx;
-  const [picked, setPicked] = useState<string[]>([]);
-  const [claim, setClaim] = useState('');
-  const [submittedAt, setSubmittedAt] = useState(0);
-  const mine = visibleEvidence(C, state, slot);
-  const attempt = state.lastAttempt && state.lastAttempt.by === slot && state.lastAttempt.at >= submittedAt && submittedAt > 0 ? state.lastAttempt : null;
-
-  const toggle = (id: string) =>
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 4 ? p : [...p, id]));
-
-  useEffect(() => {
-    if (attempt?.ok) {
-      setPicked([]);
-      setClaim('');
-    }
-  }, [attempt?.at]);
-
-  const established = C.links.filter((x) => state.links[x.id]);
-  return (
-    <div className="narrow">
-      <section className="panel">
-        <p className="small muted">{t('boardIntro')}</p>
-        <div className="chips">
-          {mine.map((id) => {
-            const e = evidenceById(C, id)!;
-            return (
-              <button key={id} className={`chip pick ${picked.includes(id) ? 'on' : ''}`} aria-pressed={picked.includes(id)} onClick={() => toggle(id)}>
-                <span className="mono">{e.code}</span> {l(e.title)}
-              </button>
-            );
-          })}
-        </div>
-        <select className="select" value={claim} onChange={(e) => setClaim(e.target.value)}>
-          <option value="">{t('pickClaim')}</option>
-          {C.claims.map((c) => <option key={c.id} value={c.id}>{l(c.text)}</option>)}
-        </select>
-        <div className="row">
-          <span className="muted small">{t('selected', { n: picked.length })}</span>
-          <button
-            className="btn primary"
-            disabled={picked.length < 2 || !claim}
-            onClick={() => {
-              setSubmittedAt(Date.now() - 1);
-              dispatch({ type: 'link', claim, evidence: picked });
-            }}
-          >
-            {t('test')}
-          </button>
-        </div>
-        {attempt && (
-          <p className={attempt.ok ? 'ok' : 'error'} role="status">
-            {attempt.ok ? `✓ ${t('linkOk')}` : t('linkFail')}
-          </p>
-        )}
-      </section>
-
-      <section className="panel">
-        <h3>{t('established')}</h3>
-        {established.length === 0 && <p className="muted small">{t('noneYet')}</p>}
-        <ul className="links">
-          {established.map((x) => (
-            <li key={x.id}>
-              <strong>{l(C.claims.find((c) => c.id === x.claim)!.text)}</strong>
-              <span className="mono small muted">{x.requires.map((id) => evidenceById(C, id)!.code).join(' + ')}</span>
-              <span className="small">{l(x.result)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Notes ctx={ctx} />
-    </div>
-  );
-}
-
-function Notes({ ctx }: { ctx: Ctx }) {
-  const { t } = useT();
-  const [text, setText] = useState(ctx.state.notes);
-  const focused = useRef(false);
-  const timer = useRef<number>(undefined);
-  useEffect(() => {
-    if (!focused.current) setText(ctx.state.notes);
-  }, [ctx.state.notes]);
-  return (
-    <section className="panel">
-      <h3>{t('notes')}</h3>
-      <textarea
-        className="notes"
-        value={text}
-        placeholder={t('notesPlaceholder')}
-        onFocus={() => (focused.current = true)}
-        onBlur={() => {
-          focused.current = false;
-          ctx.dispatch({ type: 'notes', text });
-        }}
-        onChange={(e) => {
-          setText(e.target.value);
-          clearTimeout(timer.current);
-          const v = e.target.value;
-          timer.current = window.setTimeout(() => ctx.dispatch({ type: 'notes', text: v }), 800);
-        }}
-      />
-    </section>
   );
 }
 
@@ -473,18 +420,20 @@ function Toasts({ ctx }: { ctx: Ctx }) {
   const mountedAt = useMemo(() => Date.now(), []);
   const [items, setItems] = useState<{ key: string; text: string }[]>([]);
   const shown = useRef(new Set<string>());
+  const solo = isSolo(ctx.state);
 
   useEffect(() => {
     for (const [key, e] of Object.entries(ctx.state.log)) {
       if (e.at < mountedAt || shown.current.has(key)) continue;
       let text = '';
-      if (e.kind === 'send' && e.by === other(ctx.slot)) text = t('toastSent', { x: `${evidenceById(C, e.ref!)?.code} · ${l(evidenceById(C, e.ref!)!.title)}` });
-      else if (e.kind === 'link' && e.by === other(ctx.slot)) text = t('toastLink');
+      if (!solo && e.kind === 'send' && e.by === other(ctx.slot)) text = t('toastSent', { x: `${evidenceById(C, e.ref!)?.code} · ${l(evidenceById(C, e.ref!)!.title)}` });
+      else if (e.kind === 'link') text = solo || e.by === ctx.slot ? t('toastLinkMine') : t('toastLink');
       else if (e.kind === 'chapter') text = t('toastChapter', { x: l(C.chapters[Number(e.ref)].title) });
       shown.current.add(key);
       if (!text) continue;
       setItems((xs) => [...xs, { key, text }]);
-      setTimeout(() => setItems((xs) => xs.filter((x) => x.key !== key)), 5000);
+      setItems((xs) => xs.slice(-2));
+      setTimeout(() => setItems((xs) => xs.filter((x) => x.key !== key)), 3500);
     }
   }, [ctx.state.log]);
 
